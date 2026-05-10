@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Master Directory | SMKN 2 Cimahi Admin</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            theme: { extend: { colors: { "primary": "#0052e0", "dark": "#0f172a" } } }
+        }
+    </script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; }
+
+        .sidebar-active {
+            background: linear-gradient(90deg, #0052e0 0%, #6366f1 100%);
+            color: white !important;
+            box-shadow: 0 10px 15px -3px rgba(0, 82, 224, 0.3);
+        }
+
+        .material-symbols-outlined {
+            display: inline-flex; align-items: center;
+            justify-content: center; vertical-align: middle;
+        }
+
+        /* DataTables override */
+        .dataTables_wrapper .dataTables_length { display: none; }
+        .dataTables_wrapper .dataTables_filter { display: none !important; }
+        .dataTables_wrapper .dataTables_filter input {
+            border-radius: 0.875rem;
+            border: 1.5px solid #e2e8f0;
+            padding: 0 1.2rem 0 2.8rem;
+            height: 42px;
+            box-sizing: border-box;
+            font-size: 0.8rem; font-weight: 600;
+            background: #f8fafc; width: 100%;
+            transition: all 0.2s; margin-left: 0 !important;
+        }
+        .dataTables_wrapper .dataTables_filter input:focus {
+            background: white; border-color: #0052e0;
+            outline: none; box-shadow: 0 0 0 4px rgba(0,82,224,0.08);
+        }
+        .dataTables_wrapper .dataTables_info {
+            font-size: 0.7rem; font-weight: 700; color: #94a3b8; padding-top: 0;
+        }
+        .dataTables_wrapper .dataTables_paginate { display: flex; gap: 4px; align-items: center; }
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            border-radius: 0.75rem !important; border: none !important;
+            font-size: 0.75rem; font-weight: 800;
+            padding: 6px 12px !important; color: #64748b !important;
+            background: transparent !important; transition: all 0.15s;
+        }
+        .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+            background: #f1f5f9 !important; color: #0f172a !important;
+        }
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+            background: #0052e0 !important; color: white !important;
+        }
+        .dataTables_wrapper .dataTables_paginate .paginate_button.disabled { opacity: 0.3; }
+        table.dataTable.no-footer { border-bottom: none; }
+        table.dataTable thead th { border-bottom: none !important; }
+        #tabelSiswa tbody tr { transition: background 0.15s; }
+        #tabelSiswa tbody tr:hover { background: #f0f5ff !important; }
+        .avatar-gradient { background: linear-gradient(135deg, #0052e0, #6366f1); }
+        .btn-action {
+            width: 36px; height: 36px;
+            display: inline-flex; align-items: center; justify-content: center;
+            border-radius: 10px; transition: all 0.2s;
+            border: 1.5px solid #f1f5f9; color: #94a3b8;
+        }
+        .btn-action:hover.edit { background: #0052e0; color: white; border-color: #0052e0; }
+        .btn-action:hover.hapus { background: #ef4444; color: white; border-color: #ef4444; }
+    </style>
+</head>
+
+<body class="antialiased">
+    <!-- SIDEBAR -->
+        <aside class="hidden md:flex flex-col p-6 h-screen w-72 fixed left-0 top-0 bg-[#0f172a] border-r border-slate-800 z-50 text-slate-400">
+        <div class="mb-10 flex items-center gap-3 px-2">
+            <img src="{{ url_for('static', filename='img/smkn2cmi24-min-removebg-preview.png') }}" alt="Logo" class="w-12 h-12 object-contain">
+            <div>
+                <h1 class="text-xl font-extrabold text-white leading-tight tracking-tight">PSIKOTEST</h1>
+                <p class="text-[10px] text-blue-500 font-bold tracking-[0.2em] uppercase leading-none mt-1">SMK NEGERI 2 CIMAHI</p>
+            </div>
+        </div>
+        <nav class="flex flex-col gap-2">
+            <p class="text-[10px] font-bold text-slate-500 uppercase px-4 mb-2 tracking-widest">Main Menu</p>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin_dashboard">
+                <span class="material-symbols-outlined group-hover:text-white">grid_view</span>
+                <span class="text-sm">Dashboard</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 sidebar-active text-white rounded-2xl transition-all font-bold group" href="/admin/data_siswa">
+                <span class="material-symbols-outlined group-hover:text-white">group</span>
+                <span class="text-sm">Data Siswa</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/soal">
+                <span class="material-symbols-outlined group-hover:text-white">edit_document</span>
+                <span class="text-sm">Kelola Soal</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/bank_soal">
+                <span class="material-symbols-outlined group-hover:text-white">database</span>
+                <span class="text-sm">Bank Soal</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/rekap">
+                <span class="material-symbols-outlined group-hover:text-white">summarize</span>
+                <span class="text-sm">Rekap Tes</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/log_data">
+                <span class="material-symbols-outlined group-hover:text-white">monitoring</span>
+                <span class="text-sm">Log Aktivitas</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/tambah_admin">
+                <span class="material-symbols-outlined group-hover:text-white">verified_user</span>
+                <span class="text-sm">Buat Akun Admin</span>
+            </a>
+        </nav>
+        <div class="mt-auto pt-6 border-t border-slate-800">
+            <a class="flex items-center gap-4 px-4 py-3 text-red-400 hover:bg-red-500/10 rounded-2xl transition-all font-bold" href="/logout">
+                <span class="material-symbols-outlined">power_settings_new</span>
+                <span class="text-sm">Sign Out</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="md:ml-72 min-h-screen">
+        <!-- HEADER -->
+        <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200 px-8 h-20 flex justify-between items-center">
+            <div>
+                <h2 class="text-lg font-black text-dark uppercase italic tracking-tight">Master Directory</h2>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Counselor Data Management System</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="text-right hidden sm:block">
+                    <p class="text-xs font-bold text-dark leading-none">{{ session.get('nama') }}</p>
+                    <p class="text-[10px] font-bold text-primary uppercase mt-1 tracking-widest">Admin</p>
+                </div>
+                <div class="w-11 h-11 rounded-2xl bg-primary text-white flex items-center justify-center font-black uppercase shadow-lg shadow-blue-100">
+                    {{ session.get('nama')[0] if session.get('nama') else 'A' }}
+                </div>
+            </div>
+        </header>
+
+        <div class="p-8 max-w-7xl mx-auto">
+
+            <!-- NOTIFIKASI -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="mb-6 p-4 rounded-2xl text-xs font-bold flex items-center gap-3 shadow-sm border {% if category == 'success' %}bg-emerald-50 text-emerald-700 border-emerald-100{% else %}bg-red-50 text-red-700 border-red-100{% endif %}">
+                <span class="material-symbols-outlined">{% if category == 'success' %}check_circle{% else %}error{% endif %}</span>
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <!-- TOOLBAR -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
+
+                <!-- Search Input Custom -->
+                <div class="relative flex-1 min-w-0">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" style="font-size:18px;width:18px;height:18px;">search</span>
+                    <input type="text" id="customSearch" placeholder="Cari nama siswa..."
+                        style="width:100%; height:42px; box-sizing:border-box; padding:0 1rem 0 2.5rem; border-radius:0.75rem; border:1.5px solid #e2e8f0; background:#f8fafc; font-size:0.8rem; font-weight:600; font-family:inherit; outline:none; transition:all 0.2s;"
+                        onfocus="this.style.borderColor='#0052e0';this.style.background='white';this.style.boxShadow='0 0 0 4px rgba(0,82,224,0.08)'"
+                        onblur="this.style.borderColor='#e2e8f0';this.style.background='#f8fafc';this.style.boxShadow='none'">
+                </div>
+
+                <!-- Filter + Tombol -->
+                <div class="flex items-center gap-2 flex-shrink-0 flex-wrap">
+                    <form method="GET" action="/admin/data_siswa" class="flex gap-2">
+                        <select name="jurusan" onchange="this.form.submit()"
+                            style="height:42px; box-sizing:border-box; padding:0 1rem; border-radius:0.75rem; border:1.5px solid #e2e8f0; background:white; font-size:0.75rem; font-weight:700; font-family:inherit; cursor:pointer; outline:none;">
+                            <option value="semua">Semua Jurusan</option>
+                            {% for j in daftar_jurusan %}
+                            <option value="{{ j }}" {% if request.args.get('jurusan')==j %}selected{% endif %}>{{ j }}</option>
+                            {% endfor %}
+                        </select>
+                        <select name="kelas" onchange="this.form.submit()"
+                            style="height:42px; box-sizing:border-box; padding:0 1rem; border-radius:0.75rem; border:1.5px solid #e2e8f0; background:white; font-size:0.75rem; font-weight:700; font-family:inherit; cursor:pointer; outline:none;">
+                            <option value="semua">Semua Kelas</option>
+                            {% for k in daftar_kelas %}
+                            <option value="{{ k }}" {% if request.args.get('kelas')==k %}selected{% endif %}>{{ k }}</option>
+                            {% endfor %}
+                        </select>
+                    </form>
+
+                    <a href="/admin/tambah_siswa"
+                        style="height:42px; box-sizing:border-box; padding:0 1.25rem; border-radius:0.75rem; background:#0052e0; color:white; font-size:0.7rem; font-weight:900; text-transform:uppercase; letter-spacing:0.08em; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; text-decoration:none; transition:background 0.2s;"
+                        onmouseover="this.style.background='#0041b8'" onmouseout="this.style.background='#0052e0'">
+                        <span class="material-symbols-outlined" style="font-size:16px;width:16px;height:16px;">person_add</span> Tambah Siswa
+                    </a>
+
+                    <form action="/admin/hapus_semua_siswa" method="POST"
+                        onsubmit="return confirm('Hapus SEMUA data siswa? Tindakan ini tidak dapat dibatalkan.');">
+                        <button type="submit"
+                            style="height:42px; box-sizing:border-box; padding:0 1.25rem; border-radius:0.75rem; background:white; color:#f87171; font-size:0.7rem; font-weight:900; text-transform:uppercase; letter-spacing:0.08em; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; border:1.5px solid #fecaca; cursor:pointer; font-family:inherit; transition:all 0.2s;"
+                            onmouseover="this.style.background='#ef4444';this.style.color='white';this.style.borderColor='#ef4444'"
+                            onmouseout="this.style.background='white';this.style.color='#f87171';this.style.borderColor='#fecaca'">
+                            <span class="material-symbols-outlined" style="font-size:16px;width:16px;height:16px;">delete_sweep</span> Kosongkan
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- TABEL -->
+            <div class="bg-white rounded-3xl shadow-lg shadow-slate-200/60 overflow-hidden border border-slate-100">
+                <table id="tabelSiswa" class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-100 bg-slate-50/80">
+                            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Profil Siswa</th>
+                            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">NIS</th>
+                            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Jurusan</th>
+                            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Kelas</th>
+                            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Gender</th>
+                            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-50">
+                        {% for s in siswa %}
+                        <tr>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="avatar-gradient w-10 h-10 rounded-xl flex items-center justify-center font-black text-white text-sm flex-shrink-0 uppercase">
+                                        {{ s.nama[0] if s.nama else '?' }}
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-black text-dark">{{ s.nama }}</p>
+                                        <p class="text-[10px] font-semibold text-slate-400 mt-0.5">ID: #{{ s.id[-4:] }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="text-xs font-bold text-slate-600 font-mono bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100">{{ s.nis }}</span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="text-xs font-black text-blue-700 bg-blue-50 px-3 py-1 rounded-lg border border-blue-100">{{ s.jurusan or 'UMUM' }}</span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="text-xs font-black text-violet-700 bg-violet-50 px-3 py-1 rounded-lg border border-violet-100">{{ s.kelas or '-' }}</span>
+                            </td>
+                            <td class="px-6 py-4">
+                                {% if s.jk == 'L' %}
+                                <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-100">Laki-laki</span>
+                                {% else %}
+                                <span class="text-xs font-bold text-pink-600 bg-pink-50 px-2.5 py-1 rounded-lg border border-pink-100">Perempuan</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center justify-center gap-2">
+                                    <a href="/admin/edit_siswa/{{ s.id }}" title="Edit Data Siswa"
+                                        class="btn-action edit">
+                                        <span class="material-symbols-outlined" style="font-size:17px;width:17px;height:17px;">edit_note</span>
+                                    </a>
+                                    <a href="/admin/hapus_siswa/{{ s.id }}" title="Hapus Siswa"
+                                        onclick="return confirm('Hapus total data siswa {{ s.nama }}?')"
+                                        class="btn-action hapus">
+                                        <span class="material-symbols-outlined" style="font-size:17px;width:17px;height:17px;">delete</span>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <!-- Footer pagination -->
+                <div id="tableFooter" class="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            var table = $('#tabelSiswa').DataTable({
+                "language": {
+                    "search": "",
+                    "lengthMenu": "_MENU_",
+                    "info": "Menampilkan _START_–_END_ dari _TOTAL_ siswa",
+                    "paginate": { "next": "→", "previous": "←" },
+                    "zeroRecords": "Tidak ada siswa ditemukan."
+                },
+                "pageLength": 10,
+                "dom": 'ft<"px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex justify-between items-center"ip>',
+                "searching": true
+            });
+
+            // Custom search terhubung ke DataTables
+            $('#customSearch').on('keyup', function() {
+                table.search(this.value).draw();
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil MBTI | Psikotest SMKN 2 Cimahi</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#4F46E5",
+                        "primary-dark": "#3730A3",
+                        "background": "#f8fafc",
+                        "surface": "#ffffff",
+                    },
+                    fontFamily: { "body": ["Plus Jakarta Sans", "sans-serif"] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .mbti-gradient { background: linear-gradient(135deg, #6366f1, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .slide-up { animation: slideUp 0.6s cubic-bezier(.16,1,.3,1); }
+        @media print {
+            aside, .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-background text-slate-900 font-body min-h-screen">
+
+<div class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- ══ SIDEBAR ══ -->
+    {% if session.get('role') in ['admin', 'super_admin'] %}
+    <aside class="hidden md:flex flex-col p-6 h-screen w-72 fixed left-0 top-0 bg-[#0f172a] z-50 text-slate-400 no-print">
+        <div class="mb-10 flex items-center gap-3 px-2">
+            <img src="{{ url_for('static', filename='img/smkn2cmi24-min-removebg-preview.png') }}" alt="Logo SMKN 2"
+                class="w-12 h-12 object-contain">
+            <div>
+                <h1 class="text-xl font-extrabold text-white leading-tight tracking-tight">PSIKOTEST</h1>
+                <p class="text-[10px] text-blue-500 font-bold tracking-[0.2em] uppercase leading-none mt-1">SMK NEGERI 2 CIMAHI</p>
+            </div>
+        </div>
+        <nav class="flex flex-col gap-2">
+            <p class="text-[10px] font-bold text-slate-500 uppercase px-4 mb-2 tracking-widest">Main Menu</p>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin_dashboard">
+                <span class="material-symbols-outlined group-hover:text-white">grid_view</span> <span class="text-sm">Dashboard</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/data_siswa">
+                <span class="material-symbols-outlined group-hover:text-white">group</span> <span class="text-sm">Data Siswa</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/soal">
+                <span class="material-symbols-outlined group-hover:text-white">edit_document</span> <span class="text-sm">Kelola Soal</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 rounded-2xl transition-all font-bold group" href="/admin/rekap">
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-white" style="font-variation-settings:'FILL' 0;">summarize</span>
+                <span class="text-sm">Rekap Tes</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/riwayat_tes">
+                <span class="material-symbols-outlined group-hover:text-white">history_edu</span>
+                <span class="text-sm">Riwayat Tes</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/log_data">
+                <span class="material-symbols-outlined group-hover:text-white">monitoring</span> <span class="text-sm">Log Aktivitas</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/tambah_admin">
+                <span class="material-symbols-outlined group-hover:text-white">verified_user</span> <span class="text-sm">Buat Akun Admin</span>
+            </a>
+        </nav>
+        <div class="mt-auto pt-6 border-t border-slate-800">
+            <a class="flex items-center gap-4 px-4 py-3 text-red-400 hover:bg-red-500/10 rounded-2xl transition-all font-bold" href="/logout">
+                <span class="material-symbols-outlined">power_settings_new</span> <span class="text-sm">Sign Out</span>
+            </a>
+        </div>
+    </aside>
+    {% else %}
+    <aside class="w-full md:w-64 bg-surface border-r border-slate-100 flex flex-col md:fixed md:inset-y-0 md:left-0 z-30">
+        <div class="p-6 border-b border-slate-50">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center">
+                    <img src="{{ url_for('static', filename='img/smkn2cmi24-min-removebg-preview.png') }}" alt="Logo SMKN 2" class="w-8 h-8 object-contain">
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-slate-800 text-lg leading-tight uppercase">Psikotest</h1>
+                    <p class="text-[10px] text-slate-400 font-bold tracking-widest uppercase">SMKN 2 Cimahi</p>
+                </div>
+            </div>
+        </div>
+        <nav class="flex-1 p-4 space-y-1 mt-2">
+            <a href="/dashboard" class="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 rounded-2xl font-semibold transition-all">
+                <span class="material-symbols-outlined">grid_view</span>Dashboard
+            </a>
+            <a href="/history" class="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 rounded-2xl font-semibold transition-all">
+                <span class="material-symbols-outlined">history</span>Riwayat Tes
+            </a>
+            <a href="/logout" class="flex items-center gap-3 px-4 py-3 text-red-500 hover:bg-red-50 rounded-2xl font-semibold transition-all">
+                <span class="material-symbols-outlined">logout</span>Keluar
+            </a>
+        </nav>
+        <div class="p-4 border-t border-slate-50">
+            <button onclick="openContact()" class="w-full flex items-center justify-center gap-2 py-3 bg-slate-900 text-white rounded-2xl font-bold hover:bg-slate-800 transition-all">
+                <span class="material-symbols-outlined text-lg">support_agent</span>
+                Bantuan BK
+            </button>
+        </div>
+    </aside>
+    {% endif %}
+
+    <!-- ══ PAGE WRAP ══ -->
+    <div class="flex-1 md:ml-64 min-h-screen flex items-center justify-center p-6">
+
+        {% set mbti = {
+        'ESTJ':{'nama':'The Executive','deskripsi':'Kamu adalah pemimpin yang terorganisir, tegas, dan bertanggung jawab.','lanjutan':'Sebagai The Executive, kamu memiliki kemampuan luar biasa dalam mengatur sistem dan memastikan semua berjalan sesuai rencana.','masalah':'Bisa terlihat terlalu kaku dan kurang fleksibel saat menghadapi situasi baru.','solusi':'Belajarlah menerima perbedaan pendapat dan beradaptasi dengan perubahan.','tips':'Kepemimpinan yang baik bukan hanya soal kontrol, tapi juga tentang menginspirasi orang lain.'},
+        'ESFJ':{'nama':'The Consul','deskripsi':'Kamu adalah pribadi yang hangat, penuh perhatian, dan selalu mendukung orang-orang terdekat.','lanjutan':'Sebagai The Consul, kamu sangat peduli dengan harmoni dan kesejahteraan kelompok.','masalah':'Bisa terlalu fokus pada validasi orang lain sehingga mengabaikan kebutuhan diri sendiri.','solusi':'Belajarlah bahwa pendapat orang lain tidak selalu menentukan nilai dirimu.','tips':'Merawat diri sendiri adalah syarat agar kamu bisa terus merawat orang lain.'},
+        'ISTP':{'nama':'The Virtuoso','deskripsi':'Kamu adalah pemecah masalah yang tenang, logis, dan suka bekerja dengan tangan.','lanjutan':'Sebagai The Virtuoso, kamu sangat ahli dalam memahami cara kerja sesuatu.','masalah':'Cenderung menarik diri secara emosional dan sulit mengekspresikan perasaan.','solusi':'Cobalah lebih terbuka dalam berkomunikasi tentang apa yang kamu rasakan.','tips':'Kecerdasanmu akan jauh lebih berpengaruh saat dikombinasikan dengan keterampilan sosial.'},
+        'ENFP':{'nama':'The Campaigner','deskripsi':'Kamu adalah jiwa yang bebas, kreatif, dan penuh semangat.','lanjutan':'Sebagai The Campaigner, kamu melihat dunia sebagai tempat penuh kemungkinan.','masalah':'Fokusmu mudah terpecah karena rasa bosan terhadap hal rutin.','solusi':'Tentukan satu tujuan utama dan buat komitmen untuk menyelesaikannya.','tips':'Latihlah konsistensi; ide besar hanya jadi karya jika dieksekusi tuntas.'},
+        'INTJ':{'nama':'The Architect','deskripsi':'Kamu adalah pemikir strategis yang visioner.','lanjutan':'Sebagai The Architect, kemandirian adalah kekuatan utamamu.','masalah':'Terjebak dalam standar tinggi yang membuatmu terlalu perfeksionis.','solusi':'Terimalah bahwa ketidaksempurnaan adalah bagian dari proses belajar.','tips':'Ide baru bisa datang dari diskusi yang tidak terduga.'},
+        'INTP':{'nama':'The Thinker','deskripsi':'Kamu adalah seorang analis yang gemar menyelami konsep kompleks.','lanjutan':'Sebagai The Thinker, kamu memiliki dunia internal yang kaya.','masalah':'Sering terjebak dalam overthinking sehingga kurang melakukan aksi nyata.','solusi':'Pecah ide besarmu menjadi langkah-langkah teknis yang kecil.','tips':'Disiplin adalah jembatan antara imajinasi dengan realitas nyata.'},
+        'ENTJ':{'nama':'The Commander','deskripsi':'Kamu memiliki aura kepemimpinan yang kuat, tegas, dan penuh ambisi.','lanjutan':'Sebagai The Commander, kamu sangat efisien dalam mengorganisir sistem.','masalah':'Kadang terlihat terlalu dominan atau kurang mempertimbangkan perasaan orang lain.','solusi':'Latih empati dan dengarkan sudut pandang orang lain sebelum memutuskan.','tips':'Kepemimpinan terbaik bukan hanya soal hasil, tapi tentang inspirasi.'},
+        'ENTP':{'nama':'The Debater','deskripsi':'Kamu adalah pemikir kreatif yang haus akan ide baru.','lanjutan':'Sebagai The Debater, kamu penuh energi dalam inovasi.','masalah':'Mudah bosan dan cenderung meninggalkan proyek sebelum selesai.','solusi':'Fokus pada penyelesaian target jangka pendek sebelum melompat ke ide lain.','tips':'Ide hebat tidak berarti apa-apa tanpa eksekusi yang konsisten.'},
+        'INFJ':{'nama':'The Advocate','deskripsi':'Kamu adalah pribadi yang idealis dan mendalam.','lanjutan':'Sebagai The Advocate, kamu punya intuisi tajam tentang perasaan orang lain.','masalah':'Kecenderungan menyerap emosi orang lain secara berlebihan membuatmu lelah.','solusi':'Belajarlah menetapkan batasan emosional yang sehat.','tips':'Luangkan waktu menyendiri agar pikiranmu kembali jernih.'},
+        'INFP':{'nama':'The Mediator','deskripsi':'Kamu adalah pribadi yang penuh empati, setia pada nilai pribadi.','lanjutan':'Sebagai The Mediator, kamu sering mencari harmoni dalam hidup.','masalah':'Sering terjebak dalam idealisme tinggi sehingga sulit menerima realitas.','solusi':'Cobalah lebih realistis melihat situasi tanpa mengorbankan nilai utama.','tips':'Langkah kecil yang nyata lebih baik daripada mimpi besar tanpa awal.'},
+        'ENFJ':{'nama':'The Protagonist','deskripsi':'Kamu adalah pemimpin inspiratif yang hangat.','lanjutan':'Sebagai The Protagonist, kamu punya kemampuan alami membantu orang lain.','masalah':'Sering mengabaikan kebutuhan diri sendiri karena sibuk mengurus orang lain.','solusi':'Seimbangkan waktu antara membantu orang lain dan self-care.','tips':'Ingatlah bahwa kamu juga butuh dirawat.'},
+        'ISTJ':{'nama':'The Logistician','deskripsi':'Kamu adalah definisi dari disiplin, tanggung jawab, dan integritas.','lanjutan':'Sebagai The Logistician, kamu adalah pilar kokoh yang teliti.','masalah':'Bisa menjadi sangat kaku dan skeptis terhadap perubahan.','solusi':'Belajarlah untuk sedikit lebih fleksibel terhadap inovasi.','tips':'Perubahan tidak selalu buruk; inovasi adalah evolusi dari tradisi.'},
+        'ISFJ':{'nama':'The Defender','deskripsi':'Kamu adalah pribadi yang hangat dan setia.','lanjutan':'Sebagai The Defender, kamu adalah pahlawan balik layar.','masalah':'Kecenderungan selalu berkata "iya" hingga mengorbankan diri sendiri.','solusi':'Belajarlah berkata "tidak" bila perlu dan buatlah batasan yang jelas.','tips':'Mencintai diri sendiri membuatmu lebih kuat untuk menolong orang lain.'},
+        'ESFP':{'nama':'The Performer','deskripsi':'Kamu adalah sosok ceria yang menikmati momen kehidupan secara spontan.','lanjutan':'Sebagai The Performer, kamu mampu menghibur orang lain.','masalah':'Cenderung kurang dalam perencanaan jangka panjang.','solusi':'Latihlah disiplin diri dan pikirkan konsekuensi jangka panjang.','tips':'Seimbangkan antara kesenangan dengan tanggung jawab masa depan.'},
+        'ISFP':{'nama':'The Adventurer','deskripsi':'Kamu adalah seniman kehidupan yang kreatif dan fleksibel.','lanjutan':'Sebagai The Adventurer, kamu sangat menghargai kebebasan berekspresi.','masalah':'Sering merasa ragu dan sulit mengambil keputusan.','solusi':'Bangun rasa percaya diri pada pilihanmu.','tips':'Jangan takut keluar zona nyaman; pertumbuhan terjadi saat kamu berani.'},
+        'ESTP':{'nama':'The Entrepreneur','deskripsi':'Kamu adalah sosok berani yang cepat beradaptasi.','lanjutan':'Sebagai The Entrepreneur, kamu pemecah masalah handal.','masalah':'Bisa menjadi sangat impulsif dan mengambil risiko tanpa pikir panjang.','solusi':'Berhentilah sejenak untuk berpikir sebelum bertindak.','tips':'Kontrol diri adalah kekuatan; arahkan energimu pada target bermanfaat.'}
+        } %}
+
+        {% set group_map = {'INTJ':'Analis','INTP':'Analis','ENTJ':'Analis','ENTP':'Analis','INFJ':'Diplomat','INFP':'Diplomat','ENFJ':'Diplomat','ENFP':'Diplomat','ISTJ':'Pengawal','ISFJ':'Pengawal','ESTJ':'Pengawal','ESFJ':'Pengawal','ISTP':'Penjelajah','ISFP':'Penjelajah','ESTP':'Penjelajah','ESFP':'Penjelajah'} %}
+        {% set color_map = {'Analis':'bg-indigo-600','Diplomat':'bg-emerald-500','Pengawal':'bg-amber-500','Penjelajah':'bg-rose-500'} %}
+        {% set hex_map = {'Analis':'#6366f1','Diplomat':'#22c55e','Pengawal':'#f59e0b','Penjelajah':'#ef4444'} %}
+        {% set data = mbti.get(hasil, {}) %}
+        {% set grup = group_map.get(hasil, 'Unknown') %}
+        {% set badge_color = color_map.get(grup, 'bg-slate-500') %}
+
+        <div class="bg-white rounded-[2rem] shadow-xl border border-slate-100 w-full max-w-4xl overflow-hidden slide-up">
+            <div class="flex flex-col md:flex-row">
+
+                <!-- Left: Identity Pane -->
+                <div class="md:w-2/5 bg-slate-50 border-b md:border-b-0 md:border-r border-slate-100 p-10 flex flex-col items-center justify-center text-center">
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Hasil Analisis</span>
+                    <div class="text-8xl font-extrabold leading-none mbti-gradient mb-2">{{ hasil }}</div>
+                    <div class="text-xl font-bold text-slate-700 mb-4">{{ data.nama }}</div>
+                    <span class="inline-block {{ badge_color }} text-white text-xs font-black uppercase tracking-widest px-4 py-2 rounded-full">{{ grup }}</span>
+
+                    <!-- Buttons (desktop) -->
+                    <div class="hidden md:flex flex-wrap gap-3 w-full mt-8 no-print">
+                        <a href="{% if session.get('role') in ['admin', 'super_admin'] %}/admin/rekap{% else %}/history{% endif %}" class="flex-1 text-center px-3 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-sm hover:bg-white transition-all">← Kembali</a>
+                        <button onclick="window.print()" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-black transition-all">Cetak</button>
+                        {% if session.get('role') not in ['admin', 'super_admin'] %}
+                            <a href="/mulai/K002" class="flex-1 text-center px-3 py-2.5 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary-dark transition-all shadow-lg shadow-primary/20">Ulangi</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Right: Details Pane -->
+                <div class="md:w-3/5 p-10">
+                    <div class="mb-4 pb-4 border-b border-slate-100">
+                        <span class="text-xs text-slate-400 font-semibold">{{ kategori_nama if kategori_nama else 'Tipe Kepribadian MBTI' }}</span>
+                        <h2 class="text-2xl font-extrabold text-slate-800 mt-1">Profil Karakter Kamu</h2>
+                        <p class="text-sm text-slate-400 mt-1">{{ tanggal }}</p>
+                    </div>
+
+                    <p class="text-slate-500 text-sm leading-relaxed mb-6 pb-6 border-b border-slate-100">
+                        {{ data.deskripsi }} <strong class="text-slate-700">{{ data.lanjutan }}</strong>
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                        <div class="bg-red-50 rounded-2xl p-4 border border-red-100">
+                            <span class="text-[10px] font-black text-red-500 uppercase tracking-widest block mb-2">Tantangan</span>
+                            <p class="text-slate-600 text-sm">{{ data.masalah }}</p>
+                        </div>
+                        <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-100">
+                            <span class="text-[10px] font-black text-emerald-600 uppercase tracking-widest block mb-2">Solusi</span>
+                            <p class="text-slate-600 text-sm">{{ data.solusi }}</p>
+                        </div>
+                        <div class="bg-indigo-50 rounded-2xl p-4 border border-indigo-100 sm:col-span-2">
+                            <span class="text-[10px] font-black text-indigo-600 uppercase tracking-widest block mb-2">Tips Singkat</span>
+                            <p class="text-slate-700 text-sm font-semibold">{{ data.tips }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Buttons (mobile) -->
+                    <div class="flex md:hidden flex-wrap gap-3 no-print">
+                        <a href="{% if session.get('role') in ['admin', 'super_admin'] %}/admin/rekap{% else %}/history{% endif %}" class="flex-1 text-center px-3 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-sm hover:bg-slate-50 transition-all">← Kembali</a>
+                        <button onclick="window.print()" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm">Cetak</button>
+                        {% if session.get('role') not in ['admin', 'super_admin'] %}
+                            <a href="/mulai/K002" class="flex-1 text-center px-3 py-2.5 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary-dark transition-all">Ulangi</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ CONTACT MODAL ══ -->
+<div id="contactModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white w-full max-w-md rounded-[2.5rem] p-8 shadow-2xl">
+        <div class="flex justify-between items-start mb-6">
+            <div>
+                <h3 class="text-2xl font-black text-slate-800 uppercase tracking-tight">Hubungi Guru BK</h3>
+                <p class="text-xs font-bold text-slate-400 mt-1 uppercase tracking-widest">Support &amp; Konsultasi</p>
+            </div>
+            <button onclick="closeContact()" class="p-2 hover:bg-slate-100 rounded-xl transition-all">
+                <span class="material-symbols-outlined text-slate-400">close</span>
+            </button>
+        </div>
+        <div class="grid gap-4">
+            <a href="https://wa.me/62881023594102" target="_blank" class="flex items-center justify-center gap-3 bg-[#25D366] text-white py-4 rounded-2xl font-bold hover:shadow-lg transition-all">
+                <span class="material-symbols-outlined">chat</span>WhatsApp Guru BK
+            </a>
+            <a href="mailto:bk@smkn2cimahi.sch.id" class="flex items-center justify-center gap-3 bg-primary text-white py-4 rounded-2xl font-bold hover:shadow-lg transition-all">
+                <span class="material-symbols-outlined">mail</span>Email Support
+            </a>
+        </div>
+        <p class="mt-8 text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em] text-center">SMKN 2 Cimahi BK Dev Team</p>
+    </div>
+</div>
+
+<script>
+    function openContact() {
+        const m = document.getElementById('contactModal');
+        m.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+    function closeContact() {
+        const m = document.getElementById('contactModal');
+        m.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+    document.getElementById('contactModal').addEventListener('click', function(e) {
+        if (e.target === this) closeContact();
+    });
+</script>
+</body>
+</html>

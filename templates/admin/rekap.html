@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Rekap Hasil Tes | Skala Cima Admin</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; }
+        .sidebar-active {
+            background: linear-gradient(90deg, #0052e0 0%, #6366f1 100%);
+            color: white !important;
+            box-shadow: 0 10px 15px -3px rgba(0, 82, 224, 0.3);
+        }
+        .material-symbols-outlined {
+            display: inline-flex; align-items: center; justify-content: center;
+            line-height: 1; width: 24px; height: 24px;
+        }
+        .badge-tuntas  { background: #d1fae5; color: #065f46; }
+        .badge-proses  { background: #fef3c7; color: #92400e; }
+        .badge-belum   { background: #fee2e2; color: #991b1b; }
+        .badge-hasil   { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+        .badge-empty   { background: #f1f5f9; color: #94a3b8; border: 1px dashed #cbd5e1; }
+        tr.hidden-row  { display: none; }
+        @media print {
+            aside, .no-print { display: none !important; }
+            main { margin-left: 0 !important; }
+            .print-show { display: block !important; }
+
+            /* Paksa landscape dan fit ke halaman */
+            @page {
+                size: A4 landscape;
+                margin: 10mm 12mm;
+            }
+
+            body {
+                background: white !important;
+                font-size: 10px !important;
+            }
+
+            /* Hilangkan overflow agar tabel tercetak penuh */
+            .overflow-x-auto {
+                overflow: visible !important;
+            }
+
+            /* Tabel melebar penuh sesuai kertas */
+            #rekapTable {
+                width: 100% !important;
+                min-width: unset !important;
+                table-layout: fixed;
+                font-size: 9px !important;
+                border-collapse: collapse !important;
+            }
+
+            /* Padding kolom lebih kecil agar muat */
+            #rekapTable th,
+            #rekapTable td {
+                padding: 4px 6px !important;
+                word-break: break-word;
+                font-size: 9px !important;
+            }
+
+            /* Lebar kolom proporsional */
+            #rekapTable th:nth-child(1) { width: 4%; }   /* No */
+            #rekapTable th:nth-child(2) { width: 18%; }  /* Nama */
+            #rekapTable th:nth-child(3) { width: 9%; }   /* NIS */
+            #rekapTable th:nth-child(4) { width: 10%; }  /* Jurusan */
+            #rekapTable th:nth-child(5) { width: 15%; }  /* Kecerdasan */
+            #rekapTable th:nth-child(6) { width: 8%; }   /* MBTI */
+            #rekapTable th:nth-child(7) { width: 12%; }  /* Gaya Belajar */
+            #rekapTable th:nth-child(8) { width: 12%; }  /* Emosi */
+            #rekapTable th:nth-child(9) { width: 10%; }  /* Status */
+
+            /* Badge tetap terbaca */
+            span[class*="px-2"] {
+                padding: 2px 5px !important;
+                font-size: 8px !important;
+                display: inline-block;
+            }
+
+            /* Kartu statistik atas */
+            .grid { gap: 8px !important; }
+
+            /* Jangan potong baris tabel antar halaman */
+            #rekapTable tr { page-break-inside: avoid; }
+
+            /* Hilangkan shadow/border yang tidak perlu */
+            .shadow-sm, .shadow { box-shadow: none !important; }
+            .rounded-2xl, .rounded-3xl { border-radius: 6px !important; }
+
+            /* Kop surat */
+            #kopSurat {
+                font-family: 'Times New Roman', Times, serif !important;
+            }
+            #kopSurat img {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+
+    <!-- SIDEBAR -->
+        <aside class="hidden md:flex flex-col p-6 h-screen w-72 fixed left-0 top-0 bg-[#0f172a] border-r border-slate-800 z-50 text-slate-400">
+        <div class="mb-10 flex items-center gap-3 px-2">
+            <img src="{{ url_for('static', filename='img/smkn2cmi24-min-removebg-preview.png') }}" alt="Logo" class="w-12 h-12 object-contain">
+            <div>
+                <h1 class="text-xl font-extrabold text-white leading-tight tracking-tight">PSIKOTEST</h1>
+                <p class="text-[10px] text-blue-500 font-bold tracking-[0.2em] uppercase leading-none mt-1">SMK NEGERI 2 CIMAHI</p>
+            </div>
+        </div>
+        <nav class="flex flex-col gap-2">
+            <p class="text-[10px] font-bold text-slate-500 uppercase px-4 mb-2 tracking-widest">Main Menu</p>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin_dashboard">
+                <span class="material-symbols-outlined group-hover:text-white">grid_view</span>
+                <span class="text-sm">Dashboard</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/data_siswa">
+                <span class="material-symbols-outlined group-hover:text-white">group</span>
+                <span class="text-sm">Data Siswa</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/soal">
+                <span class="material-symbols-outlined group-hover:text-white">edit_document</span>
+                <span class="text-sm">Kelola Soal</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/bank_soal">
+                <span class="material-symbols-outlined group-hover:text-white">database</span>
+                <span class="text-sm">Bank Soal</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 sidebar-active text-white rounded-2xl transition-all font-bold group" href="/admin/rekap">
+                <span class="material-symbols-outlined group-hover:text-white">summarize</span>
+                <span class="text-sm">Rekap Tes</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/riwayat_tes">
+                <span class="material-symbols-outlined group-hover:text-white">history_edu</span>
+                <span class="text-sm">Riwayat Tes</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/log_data">
+                <span class="material-symbols-outlined group-hover:text-white">monitoring</span>
+                <span class="text-sm">Log Aktivitas</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/tambah_admin">
+                <span class="material-symbols-outlined group-hover:text-white">verified_user</span>
+                <span class="text-sm">Buat Akun Admin</span>
+            </a>
+        </nav>
+        <div class="mt-auto pt-6 border-t border-slate-800">
+            <a class="flex items-center gap-4 px-4 py-3 text-red-400 hover:bg-red-500/10 rounded-2xl transition-all font-bold" href="/logout">
+                <span class="material-symbols-outlined">power_settings_new</span>
+                <span class="text-sm">Sign Out</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="md:ml-72 min-h-screen">
+
+        <!-- Header -->
+        <header class="no-print sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200 px-8 h-20 flex justify-between items-center">
+            <h2 class="text-lg font-black text-slate-900 tracking-tight italic uppercase">Rekap Hasil Tes</h2>
+            <div class="flex items-center gap-3">
+                <span class="text-sm text-slate-500 font-semibold">{{ session.get('nama', 'Admin') }}</span>
+                <div class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm uppercase">
+                    {{ session.get('nama', 'A')[0] }}
+                </div>
+            </div>
+        </header>
+
+        <div class="p-6 md:p-10">
+
+            <!-- KOP SURAT (hanya muncul saat print) -->
+            <div class="print-show hidden mb-4" id="kopSurat">
+                <!-- Kop Surat -->
+                <div style="display:flex; align-items:center; border-bottom: 3px solid #000; padding-bottom: 10px; margin-bottom: 6px; gap: 16px;">
+                    <!-- Logo -->
+                    <img src="{{ url_for('static', filename='img/smkn2cmi24-min-removebg-preview.png') }}"
+                         style="width:80px; height:80px; object-fit:contain; flex-shrink:0;">
+                    <!-- Teks Kop -->
+                    <div style="text-align:center; flex:1; line-height:1.4;">
+                        <p style="font-size:11px; font-weight:600; margin:0;">PEMERINTAH DAERAH PROVINSI JAWA BARAT</p>
+                        <p style="font-size:11px; font-weight:600; margin:0;">DINAS PENDIDIKAN</p>
+                        <p style="font-size:11px; font-weight:600; margin:0;">CABANG DINAS PENDIDIKAN WILAYAH VII</p>
+                        <p style="font-size:16px; font-weight:900; margin:4px 0 2px;">SMK NEGERI 2 CIMAHI</p>
+                        <p style="font-size:9px; margin:0;">Jalan Kamarung No.69, RT.2/RW.5, Citeureup, Cimahi Utara, Kota Cimahi, Jawa Barat 40512</p>
+                        <p style="font-size:9px; margin:0;">Telepon: 0881023594102 | Website: www.smkn2cimahi.sch.id</p>
+                    </div>
+                </div>
+                <!-- Judul Laporan -->
+                <div style="text-align:center; margin: 10px 0 14px;">
+                    <p style="font-size:13px; font-weight:900; letter-spacing:0.05em; margin:0;">LAPORAN AKTIVITAS AUDIT PSIKOTEST</p>
+                </div>
+            </div>
+
+            <!-- KARTU STATISTIK -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Total Siswa</p>
+                    <p class="text-3xl font-black text-slate-800">{{ total_siswa }}</p>
+                    <p class="text-xs text-slate-400 mt-1">terdaftar</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                    <p class="text-xs font-bold text-emerald-500 uppercase tracking-widest mb-1">Tuntas</p>
+                    <p class="text-3xl font-black text-emerald-600">{{ sudah_semua }}</p>
+                    <p class="text-xs text-slate-400 mt-1">selesai 4 tes</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                    <p class="text-xs font-bold text-amber-500 uppercase tracking-widest mb-1">Sedang Proses</p>
+                    <p class="text-3xl font-black text-amber-500">{{ sedang_proses }}</p>
+                    <p class="text-xs text-slate-400 mt-1">belum semua tes</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                    <p class="text-xs font-bold text-red-400 uppercase tracking-widest mb-1">Belum Tes</p>
+                    <p class="text-3xl font-black text-red-500">{{ belum_tes }}</p>
+                    <p class="text-xs text-slate-400 mt-1">siswa</p>
+                </div>
+            </div>
+
+            <!-- TOOLBAR -->
+            <div class="no-print bg-white rounded-2xl border border-slate-100 shadow-sm p-4 mb-6 flex flex-col md:flex-row gap-3 items-center">
+                <div class="relative flex-1 w-full">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" style="font-size:18px;width:18px;height:18px;">search</span>
+                    <input type="text" id="searchInput" placeholder="Cari nama atau NIS..."
+                        class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        oninput="filterTable()" />
+                </div>
+                <select id="filterStatus" onchange="filterTable()"
+                    class="border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="semua">Semua Status</option>
+                    <option value="tuntas">✓ Tuntas (4 tes)</option>
+                    <option value="proses">⏳ Sedang Proses</option>
+                    <option value="belum">✗ Belum Tes</option>
+                </select>
+                <button onclick="window.print()"
+                    class="flex items-center gap-2 px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm rounded-xl transition-all">
+                    <span class="material-symbols-outlined" style="font-size:18px;width:18px;height:18px;">print</span> Cetak / PDF
+                </button>
+            </div>
+
+            <!-- TABEL REKAP -->
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[950px]" id="rekapTable">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-100 text-slate-400 text-[10px] uppercase tracking-widest font-black">
+                                <th class="px-5 py-4">No</th>
+                                <th class="px-5 py-4">Nama Siswa</th>
+                                <th class="px-5 py-4">NIS</th>
+                                <th class="px-5 py-4">Jurusan</th>
+                                <th class="px-5 py-4">Kecerdasan</th>
+                                <th class="px-5 py-4">MBTI</th>
+                                <th class="px-5 py-4">Gaya Belajar</th>
+                                <th class="px-5 py-4">Emosi</th>
+                                <th class="px-5 py-4 text-center">Status</th>
+                                <th class="px-5 py-4 no-print">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm font-semibold divide-y divide-slate-50" id="rekapBody">
+                            {% if rekap %}
+                                {% for i, r in enumerate(rekap) %}
+                                <tr class="hover:bg-blue-50/30 transition-colors"
+                                    data-nama="{{ r.nama | lower }}"
+                                    data-nis="{{ r.nis }}"
+                                    data-jumlah="{{ r.jumlah_tes_selesai }}">
+
+                                    <td class="px-5 py-3.5 text-slate-400 text-xs">{{ i + 1 }}</td>
+
+                                    <td class="px-5 py-3.5">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-black text-xs uppercase flex-shrink-0">
+                                                {{ r.nama[0] if r.nama else '?' }}
+                                            </div>
+                                            <span class="font-bold text-slate-800">{{ r.nama }}</span>
+                                        </div>
+                                    </td>
+
+                                    <td class="px-5 py-3.5 text-slate-500 font-mono text-xs">{{ r.nis }}</td>
+
+                                    <td class="px-5 py-3.5">
+                                        <span class="px-2 py-1 bg-indigo-50 text-indigo-600 text-xs font-bold rounded-lg">
+                                            {{ r.jurusan or 'UMUM' }}
+                                        </span>
+                                    </td>
+
+                                    <!-- K001 Kecerdasan -->
+                                    <td class="px-5 py-3.5">
+                                        {% if r.kecerdasan %}
+                                            <span class="px-2 py-1 badge-hasil text-xs font-bold rounded-lg">{{ r.kecerdasan }}</span>
+                                        {% else %}
+                                            <span class="px-2 py-1 badge-empty text-xs font-bold rounded-lg">—</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- K002 MBTI -->
+                                    <td class="px-5 py-3.5">
+                                        {% if r.mbti %}
+                                            <span class="px-2 py-1 bg-purple-50 text-purple-700 border border-purple-200 text-xs font-bold rounded-lg">{{ r.mbti }}</span>
+                                        {% else %}
+                                            <span class="px-2 py-1 badge-empty text-xs font-bold rounded-lg">—</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- K003 Gaya Belajar -->
+                                    <td class="px-5 py-3.5">
+                                        {% if r.gaya_belajar %}
+                                            <span class="px-2 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-lg">{{ r.gaya_belajar }}</span>
+                                        {% else %}
+                                            <span class="px-2 py-1 badge-empty text-xs font-bold rounded-lg">—</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- K004 Emosi -->
+                                    <td class="px-5 py-3.5">
+                                        {% if r.emosi %}
+                                            {% if 'Baik' in r.emosi %}
+                                                <span class="px-2 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-lg">{{ r.emosi }}</span>
+                                            {% elif 'Cukup' in r.emosi %}
+                                                <span class="px-2 py-1 bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold rounded-lg">{{ r.emosi }}</span>
+                                            {% else %}
+                                                <span class="px-2 py-1 bg-red-50 text-red-700 border border-red-200 text-xs font-bold rounded-lg">{{ r.emosi }}</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="px-2 py-1 badge-empty text-xs font-bold rounded-lg">—</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Status -->
+                                    <td class="px-5 py-3.5 text-center">
+                                        {% if r.jumlah_tes_selesai == 4 %}
+                                            <span class="px-3 py-1.5 badge-tuntas text-xs font-black rounded-full">✓ Tuntas</span>
+                                        {% elif r.jumlah_tes_selesai == 0 %}
+                                            <span class="px-3 py-1.5 badge-belum text-xs font-black rounded-full">Belum Tes</span>
+                                        {% else %}
+                                            <span class="px-3 py-1.5 badge-proses text-xs font-black rounded-full">{{ r.jumlah_tes_selesai }}/4</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Aksi -->
+                                    <td class="px-5 py-3.5 no-print">
+                                        <a href="/admin/riwayat_siswa/{{ r.id }}"
+                                           class="inline-flex items-center gap-1 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition-all">
+                                            <span class="material-symbols-outlined" style="font-size:13px;width:13px;height:13px;">open_in_new</span>
+                                            Detail
+                                        </a>
+                                    </td>
+
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="10" class="px-6 py-16 text-center text-slate-400">
+                                        <span class="material-symbols-outlined block mb-3 text-slate-200" style="font-size:48px;width:48px;height:48px;">inbox</span>
+                                        Belum ada data siswa.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Footer tabel -->
+                <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex justify-between items-center text-xs text-slate-400 font-semibold">
+                    <span id="countInfo">Menampilkan {{ rekap | length }} siswa</span>
+                    <span>Dicetak: <span id="tanggalCetak"></span></span>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // Tanggal cetak
+        document.getElementById('tanggalCetak').textContent =
+            new Date().toLocaleDateString('id-ID', { day:'2-digit', month:'long', year:'numeric' });
+
+        // Filter search + status
+        function filterTable() {
+            const kw     = document.getElementById('searchInput').value.toLowerCase().trim();
+            const status = document.getElementById('filterStatus').value;
+            const rows   = document.querySelectorAll('#rekapBody tr[data-nama]');
+            let vis = 0;
+            rows.forEach(row => {
+                const nama   = row.dataset.nama || '';
+                const nis    = row.dataset.nis  || '';
+                const jml    = parseInt(row.dataset.jumlah || '0');
+                const okKw   = !kw || nama.includes(kw) || nis.includes(kw);
+                const okSt   = status === 'semua'
+                             || (status === 'tuntas' && jml === 4)
+                             || (status === 'proses' && jml > 0 && jml < 4)
+                             || (status === 'belum'  && jml === 0);
+                if (okKw && okSt) { row.classList.remove('hidden-row'); vis++; }
+                else              { row.classList.add('hidden-row'); }
+            });
+            document.getElementById('countInfo').textContent = `Menampilkan ${vis} siswa`;
+        }
+    </script>
+
+</body>
+</html>

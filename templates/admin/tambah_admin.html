@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Manajemen Admin | SMKN 2 Cimahi</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0052e0",
+                        "secondary": "#6366f1",
+                        "dark": "#0f172a",
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        .sidebar-active {
+            background: linear-gradient(90deg, #0052e0 0%, #6366f1 100%);
+            color: white !important;
+            box-shadow: 0 10px 15px -3px rgba(0, 82, 224, 0.3);
+        }
+        .form-input {
+            border-radius: 1rem;
+            border: 1px solid #e2e8f0;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.2s;
+            background: #f9fafb;
+        }
+        .form-input:focus {
+            border-color: #0052e0;
+            background: white;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 82, 224, 0.1);
+        }
+        .material-symbols-outlined {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            vertical-align: middle;
+        }
+        #formSection { display: none; }
+        #formSection.open { display: block; }
+    </style>
+</head>
+
+<body class="antialiased">
+        <aside class="hidden md:flex flex-col p-6 h-screen w-72 fixed left-0 top-0 bg-[#0f172a] border-r border-slate-800 z-50 text-slate-400">
+        <div class="mb-10 flex items-center gap-3 px-2">
+            <img src="{{ url_for('static', filename='img/smkn2cmi24-min-removebg-preview.png') }}" alt="Logo" class="w-12 h-12 object-contain">
+            <div>
+                <h1 class="text-xl font-extrabold text-white leading-tight tracking-tight">PSIKOTEST</h1>
+                <p class="text-[10px] text-blue-500 font-bold tracking-[0.2em] uppercase leading-none mt-1">SMK NEGERI 2 CIMAHI</p>
+            </div>
+        </div>
+        <nav class="flex flex-col gap-2">
+            <p class="text-[10px] font-bold text-slate-500 uppercase px-4 mb-2 tracking-widest">Main Menu</p>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin_dashboard">
+                <span class="material-symbols-outlined group-hover:text-white">grid_view</span>
+                <span class="text-sm">Dashboard</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/data_siswa">
+                <span class="material-symbols-outlined group-hover:text-white">group</span>
+                <span class="text-sm">Data Siswa</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/soal">
+                <span class="material-symbols-outlined group-hover:text-white">edit_document</span>
+                <span class="text-sm">Kelola Soal</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/bank_soal">
+                <span class="material-symbols-outlined group-hover:text-white">database</span>
+                <span class="text-sm">Bank Soal</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/rekap">
+                <span class="material-symbols-outlined group-hover:text-white">summarize</span>
+                <span class="text-sm">Rekap Tes</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/riwayat_tes">
+                <span class="material-symbols-outlined group-hover:text-white">history_edu</span>
+                <span class="text-sm">Riwayat Tes</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/log_data">
+                <span class="material-symbols-outlined group-hover:text-white">monitoring</span>
+                <span class="text-sm">Log Aktivitas</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 sidebar-active text-white rounded-2xl transition-all font-bold group" href="/admin/tambah_admin">
+                <span class="material-symbols-outlined group-hover:text-white">verified_user</span>
+                <span class="text-sm">Buat Akun Admin</span>
+            </a>
+        </nav>
+        <div class="mt-auto pt-6 border-t border-slate-800">
+            <a class="flex items-center gap-4 px-4 py-3 text-red-400 hover:bg-red-500/10 rounded-2xl transition-all font-bold" href="/logout">
+                <span class="material-symbols-outlined">power_settings_new</span>
+                <span class="text-sm">Sign Out</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="md:ml-72 min-h-screen">
+        <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200 px-8 h-20 flex justify-between items-center">
+            <div>
+                <h2 class="text-lg font-black text-dark tracking-tight italic uppercase">Access Management</h2>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Kelola akun administrator sistem</p>
+            </div>
+            <button onclick="toggleForm()"
+                class="flex items-center gap-2 px-6 py-3 bg-primary hover:bg-blue-700 text-white rounded-2xl text-[11px] font-black uppercase tracking-widest transition-all shadow-lg shadow-blue-200">
+                <span class="material-symbols-outlined text-lg">person_add</span>
+                Tambah Admin
+            </button>
+        </header>
+
+        <div class="p-8 max-w-5xl mx-auto space-y-8">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="p-4 rounded-2xl text-xs font-bold flex items-center gap-3 shadow-sm border {% if category == 'success' %}bg-emerald-50 text-emerald-700 border-emerald-100{% else %}bg-red-50 text-red-700 border-red-100{% endif %}">
+                <span class="material-symbols-outlined">{% if category == 'success' %}check_circle{% else %}error{% endif %}</span>
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <!-- STATS -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-[2rem] p-6 shadow-xl shadow-slate-200/50 border border-white flex items-center gap-5">
+                    <div class="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                        <span class="material-symbols-outlined text-3xl">admin_panel_settings</span>
+                    </div>
+                    <div>
+                        <p class="text-3xl font-black text-dark">{{ admins | length if admins else 0 }}</p>
+                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Total Admin</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-[2rem] p-6 shadow-xl shadow-slate-200/50 border border-white flex items-center gap-5">
+                    <div class="w-14 h-14 rounded-2xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center flex-shrink-0">
+                        <span class="material-symbols-outlined text-3xl">manage_accounts</span>
+                    </div>
+                    <div>
+                        <p class="text-3xl font-black text-dark">{{ admins | selectattr('role', 'equalto', 'admin') | list | length if admins else 0 }}</p>
+                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Admin BK</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FORM TAMBAH (collapsible) -->
+            <div id="formSection">
+                <div class="bg-white rounded-[2.5rem] p-10 shadow-xl shadow-slate-200/50 border border-white">
+                    <div class="flex items-center justify-between mb-8 pb-6 border-b border-slate-50">
+                        <div class="flex items-center gap-5">
+                            <div class="w-14 h-14 rounded-[1.5rem] bg-primary/10 text-primary flex items-center justify-center">
+                                <span class="material-symbols-outlined text-3xl">person_add</span>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-black text-dark tracking-tight uppercase italic">Admin Registration</h3>
+                                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mt-1">Daftarkan akun administrator baru</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="toggleForm()" class="p-2 hover:bg-slate-100 rounded-xl transition-all text-slate-400">
+                            <span class="material-symbols-outlined">close</span>
+                        </button>
+                    </div>
+                    <form method="POST" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Nama Lengkap</label>
+                                <input type="text" name="nama" class="form-input" placeholder="Nama Guru / Admin" required>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">ID Admin (NIS / NIP)</label>
+                                <input type="text" name="nis" class="form-input" placeholder="Contoh: ADM2026001" required>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Password</label>
+                                <input type="password" name="password" class="form-input" placeholder="••••••••" required>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Konfirmasi Password</label>
+                                <input type="password" name="confirm_password" class="form-input" placeholder="••••••••" required>
+                            </div>
+                        </div>
+                        <div class="pt-6 border-t border-slate-50 flex justify-end gap-3">
+                            <button type="button" onclick="toggleForm()"
+                                class="px-8 py-4 bg-slate-100 hover:bg-slate-200 rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] text-slate-500 transition-all">Batal</button>
+                            <button type="submit"
+                                class="px-10 py-4 bg-primary hover:bg-blue-700 rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] text-white transition-all shadow-xl shadow-blue-200">Daftarkan Admin</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- DAFTAR ADMIN -->
+            <div class="bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/50 border border-white overflow-hidden">
+                <div class="px-8 py-6 border-b border-slate-50 bg-slate-50/50">
+                    <h4 class="font-black text-dark uppercase text-xs tracking-widest italic">Daftar Administrator</h4>
+                    <p class="text-[9px] text-slate-400 font-bold uppercase mt-1">Akun yang memiliki akses ke sistem ini</p>
+                </div>
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50">
+                            <th class="px-8 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-100">#</th>
+                            <th class="px-8 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-100">Nama</th>
+                            <th class="px-8 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-100">ID Admin</th>
+                            <th class="px-8 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-100 text-center">Role</th>
+                            <th class="px-8 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-100 text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-50">
+                        {% for admin in admins %}
+                        <tr class="hover:bg-slate-50/50 transition-colors">
+                            <td class="px-8 py-5 text-xs font-black text-slate-400">{{ loop.index }}</td>
+                            <td class="px-8 py-5">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center font-black text-sm shadow-lg shadow-blue-200 flex-shrink-0">
+                                        {{ admin.nama[0] | upper }}
+                                    </div>
+                                    <p class="text-sm font-black text-dark">{{ admin.nama }}</p>
+                                </div>
+                            </td>
+                            <td class="px-8 py-5">
+                                <span class="text-xs font-black text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg">{{ admin.nis }}</span>
+                            </td>
+                            <td class="px-8 py-5 text-center">
+                                {% if admin.role == 'super_admin' %}
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-700 text-[10px] font-black rounded-lg border border-emerald-100 uppercase tracking-wider">
+                                    <span class="material-symbols-outlined text-sm">verified</span>Super Admin
+                                </span>
+                                {% else %}
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 text-indigo-700 text-[10px] font-black rounded-lg border border-indigo-100 uppercase tracking-wider">
+                                    <span class="material-symbols-outlined text-sm">manage_accounts</span>Admin BK
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-8 py-5 text-center">
+                                {% if admin.role != 'super_admin' %}
+                                <form method="POST" action="/admin/hapus_admin/{{ admin.id }}"
+                                    onsubmit="return confirm('Hapus akun admin {{ admin.nama }}? Tindakan ini tidak bisa dibatalkan.')">
+                                    <button type="submit"
+                                        class="inline-flex items-center gap-1.5 px-4 py-2 bg-red-50 text-red-600 text-[10px] font-black rounded-xl border border-red-100 hover:bg-red-100 transition-all uppercase tracking-wider">
+                                        <span class="material-symbols-outlined text-sm">delete</span>
+                                        Hapus
+                                    </button>
+                                </form>
+                                {% else %}
+                                <span class="text-[10px] text-slate-300 font-black uppercase tracking-widest">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="px-8 py-12 text-center text-slate-400 italic font-medium text-sm">
+                                Belum ada admin terdaftar.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        function toggleForm() {
+            const section = document.getElementById('formSection');
+            section.classList.toggle('open');
+            if (section.classList.contains('open')) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+        // Auto-buka form kalau ada error flash
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, _ in messages %}
+        {% if category != 'success' %}
+        document.getElementById('formSection').classList.add('open');
+        {% endif %}
+        {% endfor %}
+        {% endwith %}
+    </script>
+</body>
+</html>

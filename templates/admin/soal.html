@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Kelola Soal | Skala Cima Admin</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #f8fafc;
+        }
+
+        .sidebar-active {
+            background: linear-gradient(90deg, #0052e0 0%, #6366f1 100%);
+            color: white !important;
+            box-shadow: 0 10px 15px -3px rgba(0, 82, 224, 0.3);
+        }
+
+        .material-symbols-outlined {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            width: 24px;
+            height: 24px;
+        }
+
+        .modal-enter {
+            animation: modalFade 0.3s ease-out;
+        }
+
+        @keyframes modalFade {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+    <!-- SIDEBAR UTUH (TIDAK DIPANGKAS) -->
+        <aside class="hidden md:flex flex-col p-6 h-screen w-72 fixed left-0 top-0 bg-[#0f172a] border-r border-slate-800 z-50 text-slate-400">
+        <div class="mb-10 flex items-center gap-3 px-2">
+            <img src="{{ url_for('static', filename='img/smkn2cmi24-min-removebg-preview.png') }}" alt="Logo" class="w-12 h-12 object-contain">
+            <div>
+                <h1 class="text-xl font-extrabold text-white leading-tight tracking-tight">PSIKOTEST</h1>
+                <p class="text-[10px] text-blue-500 font-bold tracking-[0.2em] uppercase leading-none mt-1">SMK NEGERI 2 CIMAHI</p>
+            </div>
+        </div>
+        <nav class="flex flex-col gap-2">
+            <p class="text-[10px] font-bold text-slate-500 uppercase px-4 mb-2 tracking-widest">Main Menu</p>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin_dashboard">
+                <span class="material-symbols-outlined group-hover:text-white">grid_view</span>
+                <span class="text-sm">Dashboard</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/data_siswa">
+                <span class="material-symbols-outlined group-hover:text-white">group</span>
+                <span class="text-sm">Data Siswa</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 sidebar-active text-white rounded-2xl transition-all font-bold group" href="/admin/soal">
+                <span class="material-symbols-outlined group-hover:text-white">edit_document</span>
+                <span class="text-sm">Kelola Soal</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/bank_soal">
+                <span class="material-symbols-outlined group-hover:text-white">database</span>
+                <span class="text-sm">Bank Soal</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/rekap">
+                <span class="material-symbols-outlined group-hover:text-white">summarize</span>
+                <span class="text-sm">Rekap Tes</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/riwayat_tes">
+                <span class="material-symbols-outlined group-hover:text-white">history_edu</span>
+                <span class="text-sm">Riwayat Tes</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/log_data">
+                <span class="material-symbols-outlined group-hover:text-white">monitoring</span>
+                <span class="text-sm">Log Aktivitas</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/tambah_admin">
+                <span class="material-symbols-outlined group-hover:text-white">verified_user</span>
+                <span class="text-sm">Buat Akun Admin</span>
+            </a>
+        </nav>
+        <div class="mt-auto pt-6 border-t border-slate-800">
+            <a class="flex items-center gap-4 px-4 py-3 text-red-400 hover:bg-red-500/10 rounded-2xl transition-all font-bold" href="/logout">
+                <span class="material-symbols-outlined">power_settings_new</span>
+                <span class="text-sm">Sign Out</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="md:ml-72 p-8">
+        <header class="mb-8 flex justify-between items-center">
+            <div>
+                <h2 class="text-2xl font-black text-[#0f172a] uppercase italic tracking-tight">Inject Dashboard Soal
+                </h2>
+                <p class="text-sm text-slate-500 font-medium">Manajemen konten instrumen tes sesuai kategori skala</p>
+            </div>
+            <button onclick="bukaModal()"
+                class="bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold flex items-center gap-2 hover:bg-blue-700 transition-all shadow-lg shadow-blue-200">
+                <span class="material-symbols-outlined">add</span> Tambah Soal
+            </button>
+        </header>
+
+        <div class="bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/50 overflow-hidden border border-white">
+            <div class="p-6">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-100">
+                            <th
+                                class="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center w-32">
+                                Kategori</th>
+                            <th class="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-left">
+                                Pertanyaan</th>
+                            <th
+                                class="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center w-36">
+                                Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for s in soal %}
+                        <tr class="hover:bg-slate-50/50 transition-all">
+                            <td class="p-4 text-center">
+                                <span
+                                    class="bg-blue-50 text-blue-600 px-3 py-1 rounded-lg font-bold text-[10px] uppercase border border-blue-100 italic">
+                                    {{ s.id_kategori }}
+                                </span>
+                            </td>
+                            <td class="p-4 text-sm text-slate-600 font-medium leading-relaxed italic">"{{ s.pertanyaan
+                                }}"</td>
+                            <td class="p-4 text-center">
+                                <div class="flex justify-center gap-2">
+                                    <!-- Tombol Edit -->
+                                    <button
+                                        onclick="bukaModalEdit('{{ s.id_soal }}', '{{ s.id_kategori }}', `{{ s.pertanyaan|replace('`', '\\`') }}`, '{{ s.sub_kategori or '' }}', '{{ s.gaya or '' }}', '{{ s.tipe or '' }}', `{{ (s.opsi_a or '')|replace('`', '\\`') }}`, `{{ (s.opsi_b or '')|replace('`', '\\`') }}`)"
+                                        class="w-10 h-10 flex items-center justify-center text-blue-400 hover:bg-blue-50 hover:text-blue-600 rounded-xl transition-all border border-slate-100"
+                                        title="Edit Soal">
+                                        <span class="material-symbols-outlined">edit</span>
+                                    </button>
+                                    <!-- Tombol Hapus (POST agar aman) -->
+                                    <form action="/admin/hapus_soal/{{ s.id_soal }}" method="POST" class="inline">
+                                        <button type="submit"
+                                            onclick="return confirm('Hapus soal ini secara permanen?')"
+                                            class="w-10 h-10 flex items-center justify-center text-red-400 hover:bg-red-50 hover:text-red-600 rounded-xl transition-all border border-slate-100"
+                                            title="Hapus Soal">
+                                            <span class="material-symbols-outlined">delete</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- MODAL TAMBAH SOAL (DENGAN INPUT DINAMIS) -->
+        <div id="modalTambah"
+            class="fixed inset-0 bg-[#0f172a]/40 backdrop-blur-sm z-[100] hidden items-center justify-center p-4">
+            <div class="bg-white w-full max-w-lg rounded-[2.5rem] p-8 shadow-2xl modal-enter border border-white">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-black italic uppercase text-dark">Inject Soal Baru</h3>
+                    <button onclick="tutupModal()" class="text-slate-400 hover:text-slate-600 transition-colors">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+
+                <form action="/admin/tambah_soal" method="POST" class="space-y-4">
+                    <div>
+                        <label
+                            class="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">Kategori
+                            Tes</label>
+                        <select id="selectKategori" name="id_kategori"
+                            class="w-full rounded-2xl border-slate-200 font-bold focus:ring-blue-500 py-3 text-sm cursor-pointer"
+                            required>
+                            <option value="">-- Pilih Kategori --</option>
+                            <option value="K001">Kecerdasan Majemuk (Skala 1-5)</option>
+                            <option value="K002">Kepribadian MBTI (Pilihan A/B)</option>
+                            <option value="K003">Gaya Belajar (Skala 1-5)</option>
+                            <option value="K004">Stabilitas Emosi (Frekuensi)</option>
+                        </select>
+                    </div>
+
+                    <!-- Dropdown Sub-Kategori Dinamis -->
+                    <div id="fieldK001" class="hidden">
+                        <label
+                            class="block text-[10px] font-black text-blue-500 uppercase mb-2 ml-1 tracking-widest">Sub
+                            Kategori (Wajib untuk K001)</label>
+                        <select name="sub_kategori"
+                            class="w-full rounded-2xl border-slate-200 text-sm font-bold bg-blue-50">
+                            <option value="linguistik">Linguistik</option>
+                            <option value="logika_matematika">Logika Matematika</option>
+                            <option value="visual_spasial">Visual Spasial</option>
+                            <option value="kinestetik">Kinestetik</option>
+                            <option value="musikal">Musikal</option>
+                            <option value="interpersonal">Interpersonal</option>
+                            <option value="intrapersonal">Intrapersonal</option>
+                            <option value="naturalis">Naturalis</option>
+                        </select>
+                    </div>
+
+                    <div id="fieldK002" class="hidden">
+                        <label
+                            class="block text-[10px] font-black text-purple-500 uppercase mb-2 ml-1 tracking-widest">Dimensi
+                            MBTI (Wajib untuk K002)</label>
+                        <select name="sub_kategori_mbti"
+                            class="w-full rounded-2xl border-slate-200 text-sm font-bold bg-purple-50">
+                            <option value="E">Extraversion (E) / Introversion (I)</option>
+                            <option value="S">Sensing (S) / Intuition (N)</option>
+                            <option value="T">Thinking (T) / Feeling (F)</option>
+                            <option value="J">Judging (J) / Perceiving (P)</option>
+                        </select>
+                    </div>
+
+                    <div id="fieldK003" class="hidden">
+                        <label
+                            class="block text-[10px] font-black text-emerald-500 uppercase mb-2 ml-1 tracking-widest">Gaya
+                            Belajar (Wajib untuk K003)</label>
+                        <select name="gaya" class="w-full rounded-2xl border-slate-200 text-sm font-bold bg-emerald-50">
+                            <option value="Visual">Visual</option>
+                            <option value="Auditory">Auditory</option>
+                            <option value="Kinesthetic">Kinesthetic</option>
+                        </select>
+                    </div>
+
+                    <div id="fieldK004" class="hidden">
+                        <label
+                            class="block text-[10px] font-black text-orange-500 uppercase mb-2 ml-1 tracking-widest">Tipe
+                            Soal (Wajib untuk K004)</label>
+                        <select name="tipe" class="w-full rounded-2xl border-slate-200 text-sm font-bold bg-orange-50">
+                            <option value="positif">Positif</option>
+                            <option value="negatif">Negatif</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label
+                            class="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">Kalimat
+                            Pertanyaan</label>
+                        <textarea name="pertanyaan" rows="3"
+                            class="w-full rounded-2xl border-slate-200 focus:ring-blue-500 p-4 text-sm" required
+                            placeholder="Ketik pertanyaan soal di sini..."></textarea>
+                    </div>
+
+                    <div id="wrapperOpsi" class="hidden space-y-3">
+                        <label
+                            class="block text-[10px] font-black text-blue-500 uppercase mb-2 ml-1 tracking-widest">Pilihan
+                            Jawaban (A/B)</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="text" name="opsi_a" placeholder="Opsi A"
+                                class="rounded-2xl border-slate-200 focus:ring-blue-500 text-sm">
+                            <input type="text" name="opsi_b" placeholder="Opsi B"
+                                class="rounded-2xl border-slate-200 focus:ring-blue-500 text-sm">
+                        </div>
+                    </div>
+
+                    <div id="infoSkala" class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1.5">
+                            Info Skala:</p>
+                        <p id="textInfoSkala" class="text-xs font-bold text-slate-600 leading-relaxed italic">
+                            Silakan pilih kategori terlebih dahulu.
+                        </p>
+                    </div>
+
+                    <div class="flex gap-3 pt-4">
+                        <button type="submit"
+                            class="flex-1 bg-blue-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-blue-100 hover:bg-blue-700 transition-all uppercase tracking-widest text-xs">Simpan
+                            Soal</button>
+                        <button type="button" onclick="tutupModal()"
+                            class="flex-1 bg-slate-100 text-slate-500 py-4 rounded-2xl font-bold hover:bg-slate-200 transition-all uppercase tracking-widest text-xs">Batal</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!-- MODAL EDIT SOAL -->
+        <div id="modalEdit"
+            class="fixed inset-0 bg-[#0f172a]/40 backdrop-blur-sm z-[100] hidden items-center justify-center p-4">
+            <div class="bg-white w-full max-w-lg rounded-[2.5rem] p-8 shadow-2xl modal-enter border border-white max-h-[90vh] overflow-y-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-black italic uppercase text-[#0f172a]">Edit Soal</h3>
+                    <button onclick="tutupModalEdit()" class="text-slate-400 hover:text-slate-600 transition-colors">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+
+                <form id="formEdit" action="" method="POST" class="space-y-4">
+
+                    <!-- Kategori (readonly) -->
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">
+                            Kategori Tes <span class="text-blue-400 normal-case font-semibold tracking-normal">(tidak dapat diubah)</span>
+                        </label>
+                        <div id="editInfoKategori" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-500"></div>
+                    </div>
+
+                    <!-- Sub Kategori K001 -->
+                    <div id="editFieldK001" class="hidden">
+                        <label class="block text-[10px] font-black text-blue-500 uppercase mb-2 ml-1 tracking-widest">Sub Kategori Kecerdasan</label>
+                        <select id="editSubK001" name="sub_kategori" class="w-full rounded-2xl border-slate-200 text-sm font-bold bg-blue-50 py-3">
+                            <option value="linguistik">Linguistik</option>
+                            <option value="logika_matematika">Logika Matematika</option>
+                            <option value="visual_spasial">Visual Spasial</option>
+                            <option value="kinestetik">Kinestetik</option>
+                            <option value="musikal">Musikal</option>
+                            <option value="interpersonal">Interpersonal</option>
+                            <option value="intrapersonal">Intrapersonal</option>
+                            <option value="naturalis">Naturalis</option>
+                        </select>
+                    </div>
+
+                    <!-- Sub Kategori K002 -->
+                    <div id="editFieldK002" class="hidden">
+                        <label class="block text-[10px] font-black text-purple-500 uppercase mb-2 ml-1 tracking-widest">Dimensi MBTI</label>
+                        <select id="editSubK002" name="sub_kategori" class="w-full rounded-2xl border-slate-200 text-sm font-bold bg-purple-50 py-3">
+                            <option value="E">Extraversion (E) / Introversion (I)</option>
+                            <option value="S">Sensing (S) / Intuition (N)</option>
+                            <option value="T">Thinking (T) / Feeling (F)</option>
+                            <option value="J">Judging (J) / Perceiving (P)</option>
+                        </select>
+                    </div>
+
+                    <!-- Gaya K003 -->
+                    <div id="editFieldK003" class="hidden">
+                        <label class="block text-[10px] font-black text-emerald-500 uppercase mb-2 ml-1 tracking-widest">Gaya Belajar</label>
+                        <select id="editGaya" name="gaya" class="w-full rounded-2xl border-slate-200 text-sm font-bold bg-emerald-50 py-3">
+                            <option value="Visual">Visual</option>
+                            <option value="Auditory">Auditory</option>
+                            <option value="Kinesthetic">Kinesthetic</option>
+                        </select>
+                    </div>
+
+                    <!-- Tipe K004 -->
+                    <div id="editFieldK004" class="hidden">
+                        <label class="block text-[10px] font-black text-orange-500 uppercase mb-2 ml-1 tracking-widest">Tipe Soal</label>
+                        <select id="editTipe" name="tipe" class="w-full rounded-2xl border-slate-200 text-sm font-bold bg-orange-50 py-3">
+                            <option value="positif">Positif</option>
+                            <option value="negatif">Negatif</option>
+                        </select>
+                    </div>
+
+                    <!-- Pertanyaan -->
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">Kalimat Pertanyaan <span class="text-red-400">*</span></label>
+                        <textarea id="editPertanyaan" name="pertanyaan" rows="4" required
+                            class="w-full rounded-2xl border-slate-200 focus:ring-blue-500 p-4 text-sm font-medium leading-relaxed"
+                            placeholder="Ketik kalimat pertanyaan..."></textarea>
+                    </div>
+
+                    <!-- Opsi A/B hanya untuk K002 -->
+                    <div id="editWrapperOpsi" class="hidden space-y-3">
+                        <label class="block text-[10px] font-black text-blue-500 uppercase mb-2 ml-1 tracking-widest">Pilihan Jawaban (A/B)</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-[10px] font-black text-slate-400 uppercase mb-1 tracking-widest">Opsi A</p>
+                                <input id="editOpsiA" type="text" name="opsi_a" placeholder="Opsi A"
+                                    class="w-full rounded-2xl border-slate-200 focus:ring-blue-500 text-sm px-4 py-3">
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-black text-slate-400 uppercase mb-1 tracking-widest">Opsi B</p>
+                                <input id="editOpsiB" type="text" name="opsi_b" placeholder="Opsi B"
+                                    class="w-full rounded-2xl border-slate-200 focus:ring-blue-500 text-sm px-4 py-3">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 pt-4">
+                        <button type="submit"
+                            class="flex-1 bg-blue-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-blue-100 hover:bg-blue-700 transition-all uppercase tracking-widest text-xs flex items-center justify-center gap-2">
+                            <span class="material-symbols-outlined" style="font-size:16px;width:16px;height:16px;font-variation-settings:'FILL' 1;">save</span>
+                            Simpan Perubahan
+                        </button>
+                        <button type="button" onclick="tutupModalEdit()"
+                            class="flex-1 bg-slate-100 text-slate-500 py-4 rounded-2xl font-bold hover:bg-slate-200 transition-all uppercase tracking-widest text-xs">Batal</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // ===========================
+        // MODAL TAMBAH
+        // ===========================
+        const modal = document.getElementById('modalTambah');
+        const selectKategori = document.getElementById('selectKategori');
+        const wrapperOpsi = document.getElementById('wrapperOpsi');
+        const textInfoSkala = document.getElementById('textInfoSkala');
+
+        function hideAllSubFields() {
+            document.getElementById('fieldK001').classList.add('hidden');
+            document.getElementById('fieldK002').classList.add('hidden');
+            document.getElementById('fieldK003').classList.add('hidden');
+            document.getElementById('fieldK004').classList.add('hidden');
+        }
+
+        function sesuaikanUI() {
+            const kategori = selectKategori.value;
+            hideAllSubFields();
+            wrapperOpsi.classList.add('hidden');
+
+            if (kategori === 'K001') {
+                document.getElementById('fieldK001').classList.remove('hidden');
+                textInfoSkala.innerText = "Otomatis menggunakan skala: Sangat Tidak Setuju s/d Sangat Setuju.";
+            } else if (kategori === 'K002') {
+                document.getElementById('fieldK002').classList.remove('hidden');
+                wrapperOpsi.classList.remove('hidden');
+                textInfoSkala.innerText = "Kategori MBTI memerlukan input dua pernyataan pilihan jawaban berbeda.";
+            } else if (kategori === 'K003') {
+                document.getElementById('fieldK003').classList.remove('hidden');
+                textInfoSkala.innerText = "Otomatis menggunakan skala persetujuan: Sangat Tidak Setuju s/d Sangat Setuju.";
+            } else if (kategori === 'K004') {
+                document.getElementById('fieldK004').classList.remove('hidden');
+                textInfoSkala.innerText = "Otomatis menggunakan skala frekuensi: Tidak Pernah s/d Sangat Sering.";
+            }
+        }
+
+        function bukaModal() {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            sesuaikanUI();
+        }
+        function tutupModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        selectKategori.addEventListener('change', sesuaikanUI);
+        window.onclick = (e) => {
+            if (e.target == modal) tutupModal();
+            if (e.target == modalEdit) tutupModalEdit();
+        }
+
+        // ===========================
+        // MODAL EDIT
+        // ===========================
+        const modalEdit = document.getElementById('modalEdit');
+
+        function bukaModalEdit(idSoal, kategori, pertanyaan, subKategori, gaya, tipe, opsiA, opsiB) {
+            // Set action form ke route edit
+            document.getElementById('formEdit').action = '/admin/edit_soal/' + idSoal;
+
+            // Isi pertanyaan
+            document.getElementById('editPertanyaan').value = pertanyaan;
+
+            // Tampilkan info kategori
+            const namaKategori = {
+                'K001': 'Kecerdasan Majemuk (Skala 1-5)',
+                'K002': 'Kepribadian MBTI (Pilihan A/B)',
+                'K003': 'Gaya Belajar (Skala 1-5)',
+                'K004': 'Stabilitas Emosi (Frekuensi)'
+            };
+            document.getElementById('editInfoKategori').innerHTML =
+                `<span class="text-xs">${kategori} — ${namaKategori[kategori] || kategori}</span>`;
+
+            // Sembunyikan semua field dulu
+            document.getElementById('editFieldK001').classList.add('hidden');
+            document.getElementById('editFieldK002').classList.add('hidden');
+            document.getElementById('editFieldK003').classList.add('hidden');
+            document.getElementById('editFieldK004').classList.add('hidden');
+            document.getElementById('editWrapperOpsi').classList.add('hidden');
+
+            // Tampilkan field sesuai kategori & isi nilainya
+            if (kategori === 'K001') {
+                document.getElementById('editFieldK001').classList.remove('hidden');
+                const sel = document.getElementById('editSubK001');
+                if (subKategori) sel.value = subKategori;
+            } else if (kategori === 'K002') {
+                document.getElementById('editFieldK002').classList.remove('hidden');
+                document.getElementById('editWrapperOpsi').classList.remove('hidden');
+                const sel = document.getElementById('editSubK002');
+                if (subKategori) sel.value = subKategori;
+                document.getElementById('editOpsiA').value = opsiA || '';
+                document.getElementById('editOpsiB').value = opsiB || '';
+            } else if (kategori === 'K003') {
+                document.getElementById('editFieldK003').classList.remove('hidden');
+                const sel = document.getElementById('editGaya');
+                if (gaya) sel.value = gaya;
+            } else if (kategori === 'K004') {
+                document.getElementById('editFieldK004').classList.remove('hidden');
+                const sel = document.getElementById('editTipe');
+                if (tipe) sel.value = tipe;
+            }
+
+            // Tampilkan modal
+            modalEdit.classList.remove('hidden');
+            modalEdit.classList.add('flex');
+        }
+
+        function tutupModalEdit() {
+            modalEdit.classList.add('hidden');
+            modalEdit.classList.remove('flex');
+        }
+    </script>
+</body>
+
+</html>

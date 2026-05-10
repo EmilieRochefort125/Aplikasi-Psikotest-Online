@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment | Soal Ke-{{ no }}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-soft: #eef2ff;
+            --danger: #ef4444;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-dark);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Full-page centered wrapper */
+        .page-wrapper {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+
+        /* Timer */
+        .timer-container {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 10px 28px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .timer-low {
+            color: var(--danger);
+            animation: pulse 1s infinite;
+            border-color: var(--danger);
+            background: #fff5f5;
+        }
+
+        /* Main Card */
+        .box {
+            background: white;
+            padding: 40px;
+            border-radius: 32px;
+            width: 100%;
+            max-width: 580px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.06);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+        }
+
+        .progress {
+            height: 8px;
+            border-radius: 0;
+            background: #f1f5f9;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #6366f1, #a855f7);
+            transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .question {
+            font-size: 1.3rem;
+            font-weight: 800;
+            line-height: 1.5;
+            margin: 20px 0 30px 0;
+            color: var(--text-dark);
+        }
+
+        /* Options */
+        .option {
+            border: 2px solid #f1f5f9;
+            padding: 18px 24px;
+            border-radius: 18px;
+            margin-bottom: 14px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+        }
+
+        .option:hover {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            transform: translateY(-2px);
+        }
+
+        .option.selected {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.1);
+        }
+
+        .circle {
+            width: 22px;
+            height: 22px;
+            border: 2px solid #cbd5e1;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .option.selected .circle {
+            border-color: var(--primary);
+            background: var(--primary);
+        }
+
+        .option.selected .circle::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Buttons */
+        .btn-next {
+            height: 56px;
+            border-radius: 18px;
+            font-weight: 800;
+            font-size: 1rem;
+            background: var(--text-dark);
+            border: none;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: white;
+        }
+
+        .btn-next.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        .btn-next:hover {
+            background: #000;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            color: white;
+        }
+
+        .btn-cancel {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 10px 20px;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel:hover {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @media (max-width: 576px) {
+            .box { padding: 25px; border-radius: 28px; }
+            .question { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="page-wrapper">
+
+    <!-- Timer (centered, above card) -->
+    <div class="timer-container" id="timerBox">
+        <span id="timerIcon">⏳</span>
+        <span id="timeVal">00:00</span>
+    </div>
+
+    <!-- Card -->
+    <div class="box">
+        <div class="progress-container">
+            <div class="progress">
+                {% set progress = (no / total) * 100 %}
+                <div class="progress-bar" style="width: {{ progress }}%"></div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4 mt-3">
+            <span class="badge bg-light text-primary border px-3 py-2 rounded-pill fw-bold" style="font-size: 0.75rem;">
+                SOAL {{ no }} / {{ total }}
+            </span>
+            <span class="text-muted fw-bold" style="font-size: 0.7rem; letter-spacing: 1px;">SKALA CIMA</span>
+        </div>
+
+        <div class="question">"{{ data.pertanyaan }}"</div>
+
+        <form method="POST" id="mainForm">
+            <div class="options-wrapper">
+                {% if kategori == 'K002' %}
+                    <div class="option" onclick="pilih('a')">
+                        <span class="fw-bold">{{ data.opsi_a }}</span>
+                        <div class="circle"></div>
+                        <input type="radio" name="jawaban" value="A" id="a" hidden>
+                    </div>
+                    <div class="option" onclick="pilih('b')">
+                        <span class="fw-bold">{{ data.opsi_b }}</span>
+                        <div class="circle"></div>
+                        <input type="radio" name="jawaban" value="B" id="b" hidden>
+                    </div>
+
+                {% elif kategori == 'K004' %}
+                    {% for i, text in [('1','Tidak Pernah'),('2','Jarang'),('3','Kadang-kadang'),('4','Sering'),('5','Sangat Sering')] %}
+                    <div class="option" onclick="pilih('s{{ i }}')">
+                        <span class="fw-bold">{{ text }}</span>
+                        <div class="circle"></div>
+                        <input type="radio" name="skala" value="{{ i }}" id="s{{ i }}" hidden>
+                    </div>
+                    {% endfor %}
+
+                {% else %}
+                    {% for i, text in [('1','Sangat Tidak Setuju'),('2','Tidak Setuju'),('3','Netral'),('4','Setuju'),('5','Sangat Setuju')] %}
+                    <div class="option" onclick="pilih('s{{ i }}')">
+                        <span class="fw-bold">{{ text }}</span>
+                        <div class="circle"></div>
+                        <input type="radio" name="skala" value="{{ i }}" id="s{{ i }}" hidden>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn w-100 mt-4 btn-next shadow-sm" id="btnNext">
+                Lanjut Ke Soal Berikutnya
+            </button>
+
+            <div class="d-flex justify-content-center mt-4 border-top pt-4">
+                <a href="/batal_test" class="btn-cancel" onclick="return confirm('Batalkan seluruh progres tes?')">
+                    ✕ Batalkan Tes
+                </a>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<script>
+    let seconds = parseInt("{{ waktu_sisa }}") || 60;
+    const display = document.getElementById('timeVal');
+    const timerBox = document.getElementById('timerBox');
+
+    function updateTimer() {
+        let m = Math.floor(seconds / 60);
+        let s = seconds % 60;
+        display.innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+
+        if (seconds <= 10) {
+            timerBox.classList.add('timer-low');
+            document.getElementById('timerIcon').innerText = '⚠️';
+        }
+
+        if (seconds <= 0) {
+            clearInterval(timerInterval);
+            document.getElementById("mainForm").submit();
+        }
+        seconds--;
+    }
+
+    const timerInterval = setInterval(updateTimer, 1000);
+    updateTimer();
+
+    function pilih(id) {
+        const input = document.getElementById(id);
+        input.checked = true;
+        document.querySelectorAll('.option').forEach(el => el.classList.remove('selected'));
+        input.closest('.option').classList.add('selected');
+        document.getElementById('btnNext').classList.add('show');
+    }
+
+    document.getElementById("mainForm").addEventListener("submit", function (e) {
+        const selected = document.querySelector('input[type="radio"]:checked');
+        if (!selected && seconds > 0) {
+            e.preventDefault();
+            alert("Pilih salah satu jawaban terlebih dahulu!");
+        }
+    });
+</script>
+</body>
+</html>

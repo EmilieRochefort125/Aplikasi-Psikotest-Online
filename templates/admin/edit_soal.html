@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Edit Soal | Skala Cima Admin</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #f8fafc;
+        }
+
+        .sidebar-active {
+            background: linear-gradient(90deg, #0052e0 0%, #6366f1 100%);
+            color: white !important;
+            box-shadow: 0 10px 15px -3px rgba(0, 82, 224, 0.3);
+        }
+
+        .material-symbols-outlined {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            width: 24px;
+            height: 24px;
+        }
+
+        .badge-k001 { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
+        .badge-k002 { background: #f5f3ff; color: #7c3aed; border-color: #ddd6fe; }
+        .badge-k003 { background: #f0fdf4; color: #16a34a; border-color: #bbf7d0; }
+        .badge-k004 { background: #fff7ed; color: #ea580c; border-color: #fed7aa; }
+    </style>
+</head>
+
+<body class="antialiased">
+    <!-- SIDEBAR -->
+    <aside class="hidden md:flex flex-col p-6 h-screen w-72 fixed left-0 top-0 bg-[#0f172a] z-50 text-slate-400">
+        <div class="mb-10 flex items-center gap-3 px-2">
+            <img src="{{ url_for('static', filename='img/smkn2cmi24-min-removebg-preview.png') }}"
+                class="w-12 h-12 object-contain">
+            <div>
+                <h1 class="text-xl font-extrabold text-white leading-tight tracking-tight">PSIKOTEST</h1>
+                <p class="text-[10px] text-blue-500 font-bold tracking-[0.2em] uppercase leading-none mt-1">SMK NEGERI 2
+                    CIMAHI</p>
+            </div>
+        </div>
+
+        <nav class="flex flex-col gap-2">
+            <p class="text-[10px] font-bold text-slate-500 uppercase px-4 mb-2 tracking-widest">Main Menu</p>
+
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 rounded-2xl transition-all font-bold group"
+                href="/admin_dashboard">
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-white"
+                    style="font-variation-settings: 'FILL' 0;">grid_view</span>
+                <span class="text-sm">Dashboard</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 rounded-2xl transition-all font-bold group"
+                href="/admin/data_siswa">
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-white"
+                    style="font-variation-settings: 'FILL' 0;">group</span>
+                <span class="text-sm">Data Siswa</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 sidebar-active rounded-2xl font-bold transition-all"
+                href="/admin/soal">
+                <span class="material-symbols-outlined text-white"
+                    style="font-variation-settings: 'FILL' 1;">edit_document</span>
+                <span class="text-sm text-white">Kelola Soal</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 rounded-2xl transition-all font-bold group"
+                href="/admin/rekap">
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-white"
+                    style="font-variation-settings:'FILL' 0;">summarize</span>
+                <span class="text-sm">Rekap Tes</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/riwayat_tes">
+                <span class="material-symbols-outlined group-hover:text-white">history_edu</span>
+                <span class="text-sm">Riwayat Tes</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 rounded-2xl transition-all font-bold group"
+                href="/admin/log_data">
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-white"
+                    style="font-variation-settings: 'FILL' 0;">monitoring</span>
+                <span class="text-sm">Log Aktivitas</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 rounded-2xl transition-all font-bold group"
+                href="/admin/tambah_admin">
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-white"
+                    style="font-variation-settings: 'FILL' 0;">verified_user</span>
+                <span class="text-sm">Buat Akun Admin</span>
+            </a>
+        </nav>
+
+        <div class="mt-auto pt-6 border-t border-slate-800">
+            <a class="flex items-center gap-4 px-4 py-3 text-red-400 hover:bg-red-500/10 rounded-2xl transition-all font-bold"
+                href="/logout">
+                <span class="material-symbols-outlined"
+                    style="font-variation-settings: 'FILL' 0;">power_settings_new</span>
+                <span class="text-sm">Sign Out</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="md:ml-72 p-8">
+        <!-- HEADER -->
+        <header class="mb-8">
+            <!-- Breadcrumb -->
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-400 mb-4 uppercase tracking-widest">
+                <a href="/admin/soal" class="hover:text-blue-600 transition-colors flex items-center gap-1">
+                    <span class="material-symbols-outlined" style="width:14px;height:14px;font-size:14px;">edit_document</span>
+                    Kelola Soal
+                </a>
+                <span class="material-symbols-outlined text-slate-300" style="width:14px;height:14px;font-size:14px;">chevron_right</span>
+                <span class="text-slate-600">Edit Soal</span>
+            </div>
+
+            <div class="flex justify-between items-start">
+                <div>
+                    <h2 class="text-2xl font-black text-[#0f172a] uppercase italic tracking-tight">Edit Soal</h2>
+                    <p class="text-sm text-slate-500 font-medium mt-1">
+                        Ubah data soal kategori
+                        <span id="badgeKategori"
+                            class="inline-block px-2 py-0.5 rounded-lg font-bold text-[10px] uppercase border italic ml-1
+                            {% if soal.id_kategori == 'K001' %}badge-k001
+                            {% elif soal.id_kategori == 'K002' %}badge-k002
+                            {% elif soal.id_kategori == 'K003' %}badge-k003
+                            {% else %}badge-k004{% endif %}">
+                            {{ soal.id_kategori }}
+                        </span>
+                    </p>
+                </div>
+                <a href="/admin/soal"
+                    class="flex items-center gap-2 text-slate-500 hover:text-slate-700 font-bold text-sm bg-white border border-slate-200 px-4 py-2.5 rounded-2xl transition-all hover:shadow-md">
+                    <span class="material-symbols-outlined" style="font-size:18px;width:18px;height:18px;">arrow_back</span>
+                    Kembali
+                </a>
+            </div>
+        </header>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="mb-6 px-5 py-4 rounded-2xl font-semibold text-sm flex items-center gap-3
+            {% if category == 'success' %}bg-emerald-50 text-emerald-700 border border-emerald-100
+            {% else %}bg-red-50 text-red-600 border border-red-100{% endif %}">
+            <span class="material-symbols-outlined" style="font-size:20px;width:20px;height:20px;">
+                {% if category == 'success' %}check_circle{% else %}error{% endif %}
+            </span>
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <!-- FORM CARD -->
+        <div class="bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/50 border border-white overflow-hidden">
+
+            <!-- Info soal saat ini -->
+            <div class="px-8 pt-8 pb-6 border-b border-slate-100">
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Pertanyaan Saat Ini</p>
+                <p class="text-sm font-semibold text-slate-600 italic leading-relaxed bg-slate-50 rounded-2xl px-5 py-4 border border-slate-100">
+                    "{{ soal.pertanyaan }}"
+                </p>
+            </div>
+
+            <form action="/admin/edit_soal/{{ soal.id_soal }}" method="POST" class="p-8 space-y-6">
+
+                <!-- Kategori (readonly, tidak bisa diubah) -->
+                <div>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">
+                        Kategori Tes
+                        <span class="text-blue-400 normal-case font-semibold tracking-normal">(tidak dapat diubah)</span>
+                    </label>
+                    <div class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-500 flex items-center gap-3">
+                        <span class="px-3 py-1 rounded-lg font-bold text-[10px] uppercase border italic
+                            {% if soal.id_kategori == 'K001' %}badge-k001
+                            {% elif soal.id_kategori == 'K002' %}badge-k002
+                            {% elif soal.id_kategori == 'K003' %}badge-k003
+                            {% else %}badge-k004{% endif %}">
+                            {{ soal.id_kategori }}
+                        </span>
+                        {% if soal.id_kategori == 'K001' %}Kecerdasan Majemuk (Skala 1-5)
+                        {% elif soal.id_kategori == 'K002' %}Kepribadian MBTI (Pilihan A/B)
+                        {% elif soal.id_kategori == 'K003' %}Gaya Belajar (Skala 1-5)
+                        {% elif soal.id_kategori == 'K004' %}Stabilitas Emosi (Frekuensi)
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Sub Kategori — hanya tampil jika K001 -->
+                {% if soal.id_kategori == 'K001' %}
+                <div>
+                    <label class="block text-[10px] font-black text-blue-500 uppercase mb-2 ml-1 tracking-widest">
+                        Sub Kategori Kecerdasan
+                    </label>
+                    <select name="sub_kategori"
+                        class="w-full rounded-2xl border-slate-200 font-bold focus:ring-blue-500 py-3 text-sm bg-blue-50">
+                        <option value="linguistik" {% if soal.sub_kategori == 'linguistik' %}selected{% endif %}>Linguistik</option>
+                        <option value="logika_matematika" {% if soal.sub_kategori == 'logika_matematika' %}selected{% endif %}>Logika Matematika</option>
+                        <option value="visual_spasial" {% if soal.sub_kategori == 'visual_spasial' or soal.sub_kategori == 'spasial' %}selected{% endif %}>Visual Spasial</option>
+                        <option value="kinestetik" {% if soal.sub_kategori == 'kinestetik' %}selected{% endif %}>Kinestetik</option>
+                        <option value="musikal" {% if soal.sub_kategori == 'musikal' %}selected{% endif %}>Musikal</option>
+                        <option value="interpersonal" {% if soal.sub_kategori == 'interpersonal' %}selected{% endif %}>Interpersonal</option>
+                        <option value="intrapersonal" {% if soal.sub_kategori == 'intrapersonal' %}selected{% endif %}>Intrapersonal</option>
+                        <option value="naturalis" {% if soal.sub_kategori == 'naturalis' %}selected{% endif %}>Naturalis</option>
+                    </select>
+                </div>
+                {% endif %}
+
+                <!-- Sub Kategori MBTI — hanya tampil jika K002 -->
+                {% if soal.id_kategori == 'K002' %}
+                <div>
+                    <label class="block text-[10px] font-black text-purple-500 uppercase mb-2 ml-1 tracking-widest">
+                        Dimensi MBTI
+                    </label>
+                    <select name="sub_kategori"
+                        class="w-full rounded-2xl border-slate-200 font-bold focus:ring-purple-500 py-3 text-sm bg-purple-50">
+                        <option value="E" {% if soal.sub_kategori == 'E' %}selected{% endif %}>Extraversion (E) / Introversion (I)</option>
+                        <option value="S" {% if soal.sub_kategori == 'S' %}selected{% endif %}>Sensing (S) / Intuition (N)</option>
+                        <option value="T" {% if soal.sub_kategori == 'T' %}selected{% endif %}>Thinking (T) / Feeling (F)</option>
+                        <option value="J" {% if soal.sub_kategori == 'J' %}selected{% endif %}>Judging (J) / Perceiving (P)</option>
+                    </select>
+                </div>
+                {% endif %}
+
+                <!-- Gaya Belajar — hanya tampil jika K003 -->
+                {% if soal.id_kategori == 'K003' %}
+                <div>
+                    <label class="block text-[10px] font-black text-emerald-500 uppercase mb-2 ml-1 tracking-widest">
+                        Gaya Belajar
+                    </label>
+                    <select name="gaya"
+                        class="w-full rounded-2xl border-slate-200 font-bold focus:ring-emerald-500 py-3 text-sm bg-emerald-50">
+                        <option value="Visual" {% if soal.gaya == 'Visual' %}selected{% endif %}>Visual</option>
+                        <option value="Auditory" {% if soal.gaya == 'Auditory' %}selected{% endif %}>Auditory</option>
+                        <option value="Kinesthetic" {% if soal.gaya == 'Kinesthetic' %}selected{% endif %}>Kinesthetic</option>
+                    </select>
+                </div>
+                {% endif %}
+
+                <!-- Tipe Soal — hanya tampil jika K004 -->
+                {% if soal.id_kategori == 'K004' %}
+                <div>
+                    <label class="block text-[10px] font-black text-orange-500 uppercase mb-2 ml-1 tracking-widest">
+                        Tipe Soal
+                    </label>
+                    <select name="tipe"
+                        class="w-full rounded-2xl border-slate-200 font-bold focus:ring-orange-500 py-3 text-sm bg-orange-50">
+                        <option value="positif" {% if soal.tipe == 'positif' %}selected{% endif %}>Positif</option>
+                        <option value="negatif" {% if soal.tipe == 'negatif' %}selected{% endif %}>Negatif</option>
+                    </select>
+                </div>
+                {% endif %}
+
+                <!-- Kalimat Pertanyaan -->
+                <div>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">
+                        Kalimat Pertanyaan <span class="text-red-400">*</span>
+                    </label>
+                    <textarea name="pertanyaan" rows="4" required
+                        class="w-full rounded-2xl border-slate-200 focus:ring-blue-500 p-4 text-sm font-medium leading-relaxed"
+                        placeholder="Ketik kalimat pertanyaan soal...">{{ soal.pertanyaan }}</textarea>
+                </div>
+
+                <!-- Pilihan A/B — hanya tampil jika K002 -->
+                {% if soal.id_kategori == 'K002' %}
+                <div>
+                    <label class="block text-[10px] font-black text-blue-500 uppercase mb-2 ml-1 tracking-widest">
+                        Pilihan Jawaban A / B
+                    </label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">Opsi A</p>
+                            <input type="text" name="opsi_a" value="{{ soal.opsi_a or '' }}"
+                                placeholder="Tuliskan opsi A..."
+                                class="w-full rounded-2xl border-slate-200 focus:ring-blue-500 text-sm font-medium px-4 py-3">
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">Opsi B</p>
+                            <input type="text" name="opsi_b" value="{{ soal.opsi_b or '' }}"
+                                placeholder="Tuliskan opsi B..."
+                                class="w-full rounded-2xl border-slate-200 focus:ring-blue-500 text-sm font-medium px-4 py-3">
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- INFO SKALA -->
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex items-start gap-3">
+                    <span class="material-symbols-outlined text-blue-400 mt-0.5"
+                        style="font-size:18px;width:18px;height:18px;">info</span>
+                    <div>
+                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1.5">Info Skala:</p>
+                        <p class="text-xs font-bold text-slate-600 leading-relaxed italic">
+                            {% if soal.id_kategori == 'K001' %}
+                                Soal ini menggunakan skala Sangat Tidak Setuju (1) s/d Sangat Setuju (5).
+                            {% elif soal.id_kategori == 'K002' %}
+                                Soal MBTI menggunakan pilihan jawaban A atau B yang mencerminkan preferensi.
+                            {% elif soal.id_kategori == 'K003' %}
+                                Soal ini menggunakan skala kebiasaan belajar Sangat Tidak Setuju (1) s/d Sangat Setuju (5).
+                            {% elif soal.id_kategori == 'K004' %}
+                                Soal ini menggunakan skala frekuensi: Tidak Pernah (1) s/d Sangat Sering (5).
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- TOMBOL AKSI -->
+                <div class="flex gap-3 pt-2">
+                    <button type="submit"
+                        class="flex-1 bg-blue-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-blue-100 hover:bg-blue-700 transition-all uppercase tracking-widest text-xs flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined" style="font-size:18px;width:18px;height:18px;font-variation-settings:'FILL' 1;">save</span>
+                        Simpan Perubahan
+                    </button>
+                    <a href="/admin/soal"
+                        class="flex-1 bg-slate-100 text-slate-500 py-4 rounded-2xl font-bold hover:bg-slate-200 transition-all uppercase tracking-widest text-xs flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined" style="font-size:18px;width:18px;height:18px;">close</span>
+                        Batal
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- CARD BAHAYA: Hapus Soal -->
+        <div class="mt-6 bg-white rounded-[2rem] border border-red-100 shadow-sm overflow-hidden">
+            <div class="p-6 flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-black text-red-500 uppercase tracking-wide">Zona Bahaya</p>
+                    <p class="text-xs text-slate-400 font-medium mt-1">Hapus soal ini secara permanen dari database. Tindakan ini tidak dapat dibatalkan.</p>
+                </div>
+                <form action="/admin/hapus_soal/{{ soal.id_soal }}" method="POST"
+                    onsubmit="return confirm('⚠️ Yakin ingin menghapus soal ini secara permanen? Data tidak bisa dikembalikan!')">
+                    <button type="submit"
+                        class="flex items-center gap-2 bg-red-50 text-red-500 hover:bg-red-500 hover:text-white border border-red-200 px-5 py-3 rounded-2xl font-bold text-xs uppercase tracking-widest transition-all">
+                        <span class="material-symbols-outlined" style="font-size:16px;width:16px;height:16px;">delete_forever</span>
+                        Hapus Soal Ini
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </main>
+</body>
+
+</html>

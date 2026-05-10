@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Admin Dashboard | SMKN 2 Cimahi</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0052e0",
+                        "secondary": "#6366f1",
+                        "dark": "#0f172a",
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #f8fafc;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .sidebar-active {
+            background: linear-gradient(90deg, #0052e0 0%, #6366f1 100%);
+            color: white !important;
+            box-shadow: 0 10px 15px -3px rgba(0, 82, 224, 0.3);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            transition: all 0.3s ease;
+        }
+
+        .dot-online {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+            }
+
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+    <!-- SIDEBAR -->
+        <aside class="hidden md:flex flex-col p-6 h-screen w-72 fixed left-0 top-0 bg-[#0f172a] border-r border-slate-800 z-50 text-slate-400">
+        <div class="mb-10 flex items-center gap-3 px-2">
+            <img src="{{ url_for('static', filename='img/smkn2cmi24-min-removebg-preview.png') }}" alt="Logo" class="w-12 h-12 object-contain">
+            <div>
+                <h1 class="text-xl font-extrabold text-white leading-tight tracking-tight">PSIKOTEST</h1>
+                <p class="text-[10px] text-blue-500 font-bold tracking-[0.2em] uppercase leading-none mt-1">SMK NEGERI 2 CIMAHI</p>
+            </div>
+        </div>
+        <nav class="flex flex-col gap-2">
+            <p class="text-[10px] font-bold text-slate-500 uppercase px-4 mb-2 tracking-widest">Main Menu</p>
+            <a class="flex items-center gap-4 px-4 py-3 sidebar-active text-white rounded-2xl transition-all font-bold group" href="/admin_dashboard">
+                <span class="material-symbols-outlined group-hover:text-white">grid_view</span>
+                <span class="text-sm">Dashboard</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/data_siswa">
+                <span class="material-symbols-outlined group-hover:text-white">group</span>
+                <span class="text-sm">Data Siswa</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/soal">
+                <span class="material-symbols-outlined group-hover:text-white">edit_document</span>
+                <span class="text-sm">Kelola Soal</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/bank_soal">
+                <span class="material-symbols-outlined group-hover:text-white">database</span>
+                <span class="text-sm">Bank Soal</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/rekap">
+                <span class="material-symbols-outlined group-hover:text-white">summarize</span>
+                <span class="text-sm">Rekap Tes</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/riwayat_tes">
+                <span class="material-symbols-outlined group-hover:text-white">history_edu</span>
+                <span class="text-sm">Riwayat Tes</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/log_data">
+                <span class="material-symbols-outlined group-hover:text-white">monitoring</span>
+                <span class="text-sm">Log Aktivitas</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/tambah_admin">
+                <span class="material-symbols-outlined group-hover:text-white">verified_user</span>
+                <span class="text-sm">Buat Akun Admin</span>
+            </a>
+        </nav>
+        <div class="mt-auto pt-6 border-t border-slate-800">
+            <a class="flex items-center gap-4 px-4 py-3 text-red-400 hover:bg-red-500/10 rounded-2xl transition-all font-bold" href="/logout">
+                <span class="material-symbols-outlined">power_settings_new</span>
+                <span class="text-sm">Sign Out</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="md:ml-72 min-h-screen">
+        <header
+            class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200 px-8 h-20 flex justify-between items-center">
+            <h2 class="text-lg font-black text-dark tracking-tight italic uppercase">Intelligence Dashboard</h2>
+            <div class="flex items-center gap-4">
+                <div class="text-right hidden sm:block">
+                    <p class="text-xs font-bold text-dark leading-none">{{ session.get('nama') }}</p>
+                    <p class="text-[10px] font-bold text-primary uppercase mt-1 tracking-widest italic">Counselor Admin
+                    </p>
+                </div>
+                <div
+                    class="w-11 h-11 rounded-2xl bg-primary text-white flex items-center justify-center font-black shadow-lg shadow-blue-200">
+                    {{ session.get('nama')[0] if session.get('nama') else 'A' }}
+                </div>
+            </div>
+        </header>
+
+        <div class="p-8 max-w-7xl mx-auto">
+            <!-- STATS[cite: 7] -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                <div class="glass-card stat-card p-6 rounded-[2rem] shadow-xl shadow-slate-200/50">
+                    <div class="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-4">
+                        <span class="material-symbols-outlined">person_search</span>
+                    </div>
+                    <h3 class="text-3xl font-black text-dark">{{ total_siswa }}</h3>
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Siswa Terdaftar</p>
+                </div>
+
+                <div
+                    class="glass-card stat-card p-6 rounded-[2rem] shadow-xl shadow-slate-200/50 border-l-4 border-emerald-500">
+                    <div
+                        class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center mb-4">
+                        <span class="dot-online"></span>
+                    </div>
+                    <h3 class="text-3xl font-black text-emerald-600">{{ online_count if online_count else '0' }}</h3>
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Sedang Online</p>
+                </div>
+
+                <div
+                    class="glass-card stat-card p-6 rounded-[2rem] shadow-xl shadow-slate-200/50 border-l-4 border-primary">
+                    <div
+                        class="w-12 h-12 rounded-2xl bg-blue-500/10 text-primary flex items-center justify-center mb-4">
+                        <span class="material-symbols-outlined">edit_note</span>
+                    </div>
+                    <h3 class="text-3xl font-black text-primary">{{ working_count if working_count else '0' }}</h3>
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Mengerjakan Tes</p>
+                </div>
+
+                <div class="glass-card stat-card p-6 rounded-[2rem] shadow-xl shadow-slate-200/50">
+                    <div
+                        class="w-12 h-12 rounded-2xl bg-purple-500/10 text-purple-600 flex items-center justify-center mb-4">
+                        <span class="material-symbols-outlined">verified</span>
+                    </div>
+                    <h3 class="text-3xl font-black text-dark">{{ total_tes }}</h3>
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Total Tes Tuntas</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- LIVE ACTIVITY[cite: 7] -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-xl overflow-hidden">
+                        <div class="p-8 border-b border-slate-50 flex justify-between items-center bg-slate-50/50">
+                            <div>
+                                <h4 class="font-black text-dark uppercase text-xs tracking-widest italic">Live Activity
+                                    Stream</h4>
+                                <p class="text-[9px] text-slate-400 font-bold uppercase mt-1">Recent updates from system
+                                    logs</p>
+                            </div>
+                            <a href="/admin/log_data"
+                                class="text-[10px] font-black text-primary uppercase border-b-2 border-primary/20 hover:border-primary transition-all pb-0.5">Lihat
+                                Semua</a>
+                        </div>
+                        <div class="p-6 space-y-2">
+                            {% for l in logs %}
+                            <div
+                                class="flex items-center gap-4 p-4 hover:bg-slate-50 rounded-2xl transition-all border border-transparent hover:border-slate-100">
+                                <div
+                                    class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400">
+                                    <span class="material-symbols-outlined text-lg">history</span>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-xs font-black text-dark leading-none">{{ l.nama_user }}</p>
+                                    <p class="text-[10px] text-slate-500 font-medium mt-1">{{ l.aksi }} • <span
+                                            class="text-primary font-bold">{{ l.detail }}</span></p>
+                                </div>
+                                <p class="text-[9px] font-black text-slate-300 uppercase tracking-widest">{{
+                                    l.tanggal_waktu }}</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- JURUSAN PROGRESS[cite: 7] -->
+                <div>
+                    <div
+                        class="bg-dark rounded-[2.5rem] p-8 shadow-2xl shadow-blue-900/20 text-white relative overflow-hidden h-full">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-primary/20 blur-[60px]"></div>
+                        <div class="flex items-center justify-between mb-8">
+                            <h4 class="font-black uppercase text-[10px] tracking-widest text-slate-500">Progres per
+                                Jurusan</h4>
+                            <span class="material-symbols-outlined text-primary">leaderboard</span>
+                        </div>
+                        <div class="space-y-8">
+                            {% for item in leaderboard %}
+                            <div class="relative group">
+                                <div class="flex justify-between items-end mb-2">
+                                    <div>
+                                        <p class="text-[10px] font-black text-primary uppercase tracking-widest">{{
+                                            item.jurusan }}</p>
+                                        <p class="text-[9px] font-bold text-slate-400 mt-0.5">{{ item.tuntas }}/{{
+                                            item.total }} Siswa Selesai</p>
+                                    </div>
+                                    <p class="text-xl font-black italic tracking-tighter">{{ item.persen }}%</p>
+                                </div>
+                                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-gradient-to-r from-primary to-secondary transition-all duration-1000"
+                                        style="width: {{ item.persen }}%;">
+                                    </div>
+                                </div>
+                            </div>
+                            {% else %}
+                            <p class="text-xs text-slate-500 italic text-center py-10">Data tidak tersedia.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>

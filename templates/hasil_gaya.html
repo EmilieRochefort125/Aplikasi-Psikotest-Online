@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Analisis Gaya Belajar | SMKN 2 Cimahi</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#4F46E5",
+                        "primary-dark": "#3730A3",
+                        "background": "#FDFEFF",
+                        "surface": "#ffffff",
+                    },
+                    fontFamily: { "body": ["Plus Jakarta Sans", "sans-serif"] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FDFEFF; }
+        @media print {
+            aside, .no-print { display: none !important; }
+            main { margin-left: 0 !important; }
+        }
+    </style>
+</head>
+<body class="bg-background text-slate-900 font-body">
+
+<div class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- ══ SIDEBAR ══ -->
+    {% if session.get('role') in ['admin', 'super_admin'] %}
+    <aside class="hidden md:flex flex-col p-6 h-screen w-72 fixed left-0 top-0 bg-[#0f172a] z-50 text-slate-400 no-print">
+        <div class="mb-10 flex items-center gap-3 px-2">
+            <img src="{{ url_for('static', filename='img/smkn2cmi24-min-removebg-preview.png') }}" alt="Logo SMKN 2"
+                class="w-12 h-12 object-contain">
+            <div>
+                <h1 class="text-xl font-extrabold text-white leading-tight tracking-tight">PSIKOTEST</h1>
+                <p class="text-[10px] text-blue-500 font-bold tracking-[0.2em] uppercase leading-none mt-1">SMK NEGERI 2 CIMAHI</p>
+            </div>
+        </div>
+        <nav class="flex flex-col gap-2">
+            <p class="text-[10px] font-bold text-slate-500 uppercase px-4 mb-2 tracking-widest">Main Menu</p>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin_dashboard">
+                <span class="material-symbols-outlined group-hover:text-white">grid_view</span> <span class="text-sm">Dashboard</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/data_siswa">
+                <span class="material-symbols-outlined group-hover:text-white">group</span> <span class="text-sm">Data Siswa</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/soal">
+                <span class="material-symbols-outlined group-hover:text-white">edit_document</span> <span class="text-sm">Kelola Soal</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 rounded-2xl transition-all font-bold group" href="/admin/rekap">
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-white" style="font-variation-settings:'FILL' 0;">summarize</span>
+                <span class="text-sm">Rekap Tes</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/riwayat_tes">
+                <span class="material-symbols-outlined group-hover:text-white">history_edu</span>
+                <span class="text-sm">Riwayat Tes</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/log_data">
+                <span class="material-symbols-outlined group-hover:text-white">monitoring</span> <span class="text-sm">Log Aktivitas</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/tambah_admin">
+                <span class="material-symbols-outlined group-hover:text-white">verified_user</span> <span class="text-sm">Buat Akun Admin</span>
+            </a>
+        </nav>
+        <div class="mt-auto pt-6 border-t border-slate-800">
+            <a class="flex items-center gap-4 px-4 py-3 text-red-400 hover:bg-red-500/10 rounded-2xl transition-all font-bold" href="/logout">
+                <span class="material-symbols-outlined">power_settings_new</span> <span class="text-sm">Sign Out</span>
+            </a>
+        </div>
+    </aside>
+    {% else %}
+    <aside class="w-full md:w-64 bg-surface border-r border-slate-100 flex flex-col md:fixed md:inset-y-0 md:left-0 z-30">
+        <div class="p-6 border-b border-slate-50">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center">
+                    <img src="{{ url_for('static', filename='img/smkn2cmi24-min-removebg-preview.png') }}" alt="Logo SMKN 2" class="w-8 h-8 object-contain">
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-slate-800 text-lg leading-tight uppercase">Psikotest</h1>
+                    <p class="text-[10px] text-slate-400 font-bold tracking-widest uppercase">SMKN 2 Cimahi</p>
+                </div>
+            </div>
+        </div>
+        <nav class="flex-1 p-4 space-y-1 mt-2">
+            <a href="/dashboard" class="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 rounded-2xl font-semibold transition-all">
+                <span class="material-symbols-outlined">grid_view</span>Dashboard
+            </a>
+            <a href="/history" class="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 rounded-2xl font-semibold transition-all">
+                <span class="material-symbols-outlined">history</span>Riwayat Tes
+            </a>
+            <a href="/logout" class="flex items-center gap-3 px-4 py-3 text-red-500 hover:bg-red-50 rounded-2xl font-semibold transition-all">
+                <span class="material-symbols-outlined">logout</span>Keluar
+            </a>
+        </nav>
+        <div class="p-4 border-t border-slate-50">
+            <button onclick="openContact()" class="w-full flex items-center justify-center gap-2 py-3 bg-slate-900 text-white rounded-2xl font-bold hover:bg-slate-800 transition-all">
+                <span class="material-symbols-outlined text-lg">support_agent</span>
+                Bantuan BK
+            </button>
+        </div>
+    </aside>
+    {% endif %}
+
+    <!-- ══ PAGE WRAP ══ -->
+    <div class="flex-1 {% if session.get('role') in ['admin', 'super_admin'] %}md:ml-72{% else %}md:ml-64{% endif %} min-h-screen">
+
+        <!-- Topbar -->
+        <header class="bg-white/80 backdrop-blur-md sticky top-0 z-20 px-6 py-4 border-b border-slate-100 text-center">
+            <span class="text-sm font-bold text-slate-400 uppercase tracking-widest">Analisis Gaya Belajar</span>
+        </header>
+
+        <div class="max-w-5xl mx-auto p-6 md:p-8">
+            <div class="bg-white rounded-[2rem] shadow-sm border border-slate-100 p-8 relative overflow-hidden">
+                <!-- Top accent bar -->
+                <div class="absolute top-0 left-0 right-0 h-1 bg-primary rounded-t-[2rem]"></div>
+
+                <!-- Header -->
+                <div class="mb-6 pb-4 border-b border-slate-100">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">K003 - Evaluasi Gaya Belajar</span>
+                    <h2 class="text-2xl font-extrabold text-slate-800 mt-1">Ringkasan Hasil Tes</h2>
+                    <p class="text-sm text-slate-400 mt-1">{{ tanggal }}</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+                    <!-- Left: Profile & Buttons -->
+                    <div class="flex flex-col gap-6 border-r border-slate-100 pr-8">
+                        {% for p in pemenang_list %}
+                        <div>
+                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                {% if loop.first %}Profil Utama{% else %}Profil Kedua (Potensi Tambahan){% endif %}
+                            </span>
+                            <h1 class="text-4xl font-extrabold text-primary leading-tight mt-1">{{ p.nama }}</h1>
+                            <p class="text-slate-500 text-sm leading-relaxed mt-2">{{ p.desk }}</p>
+                        </div>
+                        {% if not loop.last %}
+                        <hr class="border-dashed border-slate-200">
+                        {% endif %}
+                        {% endfor %}
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-wrap gap-3 no-print mt-2">
+                            {% if session.get('role') in ['admin', 'super_admin'] %}
+                                <a href="{% if session.get('role') in ['admin', 'super_admin'] %}/admin/rekap{% else %}/history{% endif %}" class="flex-1 text-center px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-sm hover:bg-slate-50 transition-all">← Kembali</a>
+                            {% else %}
+                                <a href="{% if session.get('role') in ['admin', 'super_admin'] %}/admin_dashboard{% else %}/dashboard{% endif %}" class="flex-1 text-center px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-sm hover:bg-slate-50 transition-all">Dashboard</a>
+                            {% endif %}
+                            <button onclick="window.print()" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-sm hover:bg-slate-50 transition-all">Cetak</button>
+                            {% if session.get('role') not in ['admin', 'super_admin'] %}
+                                <a href="/mulai/K003" class="flex-1 text-center px-4 py-2.5 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary-dark transition-all shadow-lg shadow-primary/20">Ulangi Tes</a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Right: Chart & Scores -->
+                    <div class="pl-0 md:pl-4">
+                        <div class="flex flex-col gap-6">
+                            <!-- Radar Chart -->
+                            <div class="h-56 relative">
+                                <canvas id="styleChart"></canvas>
+                            </div>
+
+                            <!-- Score Bars -->
+                            <div>
+                                <h6 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Rincian Skor</h6>
+                                <div id="progressBars"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ CONTACT MODAL ══ -->
+<div id="contactModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white w-full max-w-md rounded-[2.5rem] p-8 shadow-2xl">
+        <div class="flex justify-between items-start mb-6">
+            <div>
+                <h3 class="text-2xl font-black text-slate-800 uppercase tracking-tight">Hubungi Guru BK</h3>
+                <p class="text-xs font-bold text-slate-400 mt-1 uppercase tracking-widest">Support &amp; Konsultasi</p>
+            </div>
+            <button onclick="closeContact()" class="p-2 hover:bg-slate-100 rounded-xl transition-all">
+                <span class="material-symbols-outlined text-slate-400">close</span>
+            </button>
+        </div>
+        <div class="grid gap-4">
+            <a href="https://wa.me/62881023594102" target="_blank" class="flex items-center justify-center gap-3 bg-[#25D366] text-white py-4 rounded-2xl font-bold hover:shadow-lg transition-all">
+                <span class="material-symbols-outlined">chat</span>WhatsApp Guru BK
+            </a>
+            <a href="mailto:bk@smkn2cimahi.sch.id" class="flex items-center justify-center gap-3 bg-primary text-white py-4 rounded-2xl font-bold hover:shadow-lg transition-all">
+                <span class="material-symbols-outlined">mail</span>Email Support
+            </a>
+        </div>
+        <p class="mt-8 text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em] text-center">SMKN 2 Cimahi BK Dev Team</p>
+    </div>
+</div>
+
+<script>
+    // skor dikirim dari Python sebagai dict: {'Visual': X, 'Auditory': Y, 'Kinesthetic': Z}
+    const skorRaw = {{ skor | tojson | safe if skor else '{}' }};
+    const labels  = ['Visual', 'Auditory', 'Kinesthetic'];
+
+    // Ambil nilai mentah
+    const valuesRaw = labels.map(l => skorRaw[l] || 0);
+    // Normalisasi ke persentase relative (max = 100%)
+    const maxVal = Math.max(...valuesRaw, 1);
+    const values = valuesRaw.map(v => Math.round((v / maxVal) * 100));
+
+    // Radar Chart
+    new Chart(document.getElementById('styleChart'), {
+        type: 'radar',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: values,
+                backgroundColor: 'rgba(79,70,229,0.1)',
+                borderColor: '#4f46e5',
+                borderWidth: 2.5,
+                pointRadius: 3,
+                pointBackgroundColor: '#4f46e5'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    grid: { color: '#e2e8f0' },
+                    pointLabels: { font: { size: 10, weight: '700', family: 'Plus Jakarta Sans' }, color: '#64748b' },
+                    ticks: { display: false },
+                    suggestedMin: 0,
+                    suggestedMax: 100
+                }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    // Progress bars
+    const container = document.getElementById('progressBars');
+    labels.forEach((label, i) => {
+        container.innerHTML += `
+            <div class="mb-3">
+                <div class="flex justify-between text-xs font-bold mb-1">
+                    <span class="text-slate-600">${label}</span>
+                    <span class="text-indigo-600">${values[i]}%</span>
+                </div>
+                <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-indigo-600 rounded-full transition-all duration-700" style="width:${values[i]}%"></div>
+                </div>
+            </div>`;
+    });
+
+    function openContact() {
+        const m = document.getElementById('contactModal');
+        m.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+    function closeContact() {
+        const m = document.getElementById('contactModal');
+        m.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+    document.getElementById('contactModal').addEventListener('click', function(e) {
+        if (e.target === this) closeContact();
+    });
+</script>
+</body>
+</html>

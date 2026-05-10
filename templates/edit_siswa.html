@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Edit Siswa | Skala Cima</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <style>
+        .sidebar-active { background: linear-gradient(90deg,#0052e0,#6366f1); color:#fff!important; }
+        .material-symbols-outlined { display:inline-flex;align-items:center;justify-content:center;line-height:1;width:24px;height:24px; }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet" />
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; }
+        .card-mewah { background: white; border-radius: 2.5rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08); }
+        .btn-teks { color: #ffffff !important; font-weight: 800 !important; text-transform: uppercase; letter-spacing: 0.1em; }
+        input:focus, select:focus { border-color: #0052e0 !important; box-shadow: 0 0 0 4px rgba(0, 82, 224, 0.1); }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- SIDEBAR ADMIN -->
+    <aside class="hidden md:flex flex-col p-6 h-screen w-72 fixed left-0 top-0 bg-[#0f172a] z-50 text-slate-400">
+        <div class="mb-10 flex items-center gap-3 px-2">
+            <img src="{{ url_for('static', filename='img/smkn2cmi24-min-removebg-preview.png') }}" alt="Logo" class="w-12 h-12 object-contain">
+            <div>
+                <h1 class="text-xl font-extrabold text-white leading-tight tracking-tight">PSIKOTEST</h1>
+                <p class="text-[10px] text-blue-500 font-bold tracking-[0.2em] uppercase leading-none mt-1">SMK NEGERI 2 CIMAHI</p>
+            </div>
+        </div>
+        <nav class="flex flex-col gap-2">
+            <p class="text-[10px] font-bold text-slate-500 uppercase px-4 mb-2 tracking-widest">Main Menu</p>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin_dashboard">
+                <span class="material-symbols-outlined group-hover:text-white">grid_view</span><span class="text-sm">Dashboard</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 sidebar-active rounded-2xl font-bold transition-all" href="/admin/data_siswa">
+                <span class="material-symbols-outlined text-white">group</span><span class="text-sm text-white">Data Siswa</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/soal">
+                <span class="material-symbols-outlined group-hover:text-white">edit_document</span><span class="text-sm">Kelola Soal</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/rekap">
+                <span class="material-symbols-outlined group-hover:text-white">summarize</span><span class="text-sm">Rekap Tes</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/riwayat_tes">
+                <span class="material-symbols-outlined group-hover:text-white">history_edu</span>
+                <span class="text-sm">Riwayat Tes</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/log_data">
+                <span class="material-symbols-outlined group-hover:text-white">monitoring</span><span class="text-sm">Log Aktivitas</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all font-bold group" href="/admin/tambah_admin">
+                <span class="material-symbols-outlined group-hover:text-white">verified_user</span><span class="text-sm">Buat Akun Admin</span>
+            </a>
+        </nav>
+        <div class="mt-auto pt-6 border-t border-slate-800">
+            <a class="flex items-center gap-4 px-4 py-3 text-red-400 hover:bg-red-500/10 rounded-2xl transition-all font-bold" href="/logout">
+                <span class="material-symbols-outlined">power_settings_new</span><span class="text-sm">Sign Out</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="md:ml-72 min-h-screen flex items-center justify-center p-6">
+    <div class="max-w-xl w-full">
+        <div class="card-mewah p-10 border border-white relative overflow-hidden">
+            <!-- Aksen Dekoratif -->
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-600 to-indigo-600"></div>
+
+            <div class="mb-10 text-center">
+                <h2 class="text-2xl font-black text-slate-800 uppercase italic tracking-tight">Update Data Siswa</h2>
+                <div class="inline-block mt-3 px-4 py-1.5 bg-blue-50 rounded-full border border-blue-100">
+                    <p class="text-blue-600 font-black text-[10px] uppercase tracking-widest">ID: {{ s.id }}</p>
+                </div>
+            </div>
+
+            <form action="/admin/edit_siswa/{{ s.id }}" method="POST" class="space-y-6" onsubmit="return confirm('Simpan perubahan data {{ s.nama }}?')">
+                
+                <!-- INPUT TERSEMBUNYI UNTUK EMAIL AGAR TIDAK HILANG DI DATABASE -->
+
+
+                <!-- NAMA -->
+                <div>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">Nama Lengkap</label>
+                    <input type="text" name="nama" value="{{ s.nama }}" required
+                        class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none font-bold text-slate-700 transition-all">
+                </div>
+
+                <!-- NIS -->
+                <div>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">Nomor Induk Siswa (NIS)</label>
+                    <input type="text" name="nis" value="{{ s.nis or s.nisn }}" required
+                        class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none font-bold text-slate-700 transition-all"
+                        placeholder="Contoh: 10244001">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- GENDER -->
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">Gender</label>
+                        <select name="jk" class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none font-bold text-slate-700 transition-all cursor-pointer">
+                            <option value="L" {% if s.jk == 'L' or s.jenis_kelamin == 'L' %}selected{% endif %}>Laki-laki</option>
+                            <option value="P" {% if s.jk == 'P' or s.jenis_kelamin == 'P' %}selected{% endif %}>Perempuan</option>
+                        </select>
+                    </div>
+
+                    <!-- JURUSAN -->
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">Jurusan</label>
+                        <select name="jurusan" class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none font-bold text-slate-700 transition-all cursor-pointer">
+                            <option value="PPLG" {% if s.jurusan == 'PPLG' %}selected{% endif %}>PPLG</option>
+                            <option value="KIMIA" {% if s.jurusan == 'KIMIA' %}selected{% endif %}>KIMIA</option>
+                            <option value="DKV" {% if s.jurusan == 'DKV' %}selected{% endif %}>DKV</option>
+                            <option value="MEKATRONIKA" {% if s.jurusan == 'MEKATRONIKA' %}selected{% endif %}>MEKATRONIKA</option>
+                            <option value="MESIN" {% if s.jurusan == 'MESIN' %}selected{% endif %}>MESIN</option>
+                            <option value="ANIMASI" {% if s.jurusan == 'ANIMASI' %}selected{% endif %}>ANIMASI</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- KELAS -->
+                <div>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">Kelas</label>
+                    <select name="kelas" class="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none font-bold text-slate-700 transition-all cursor-pointer">
+                        <option value="" {% if not s.kelas %}selected{% endif %}>-- Pilih Kelas --</option>
+                        <optgroup label="Kelas X">
+                            {% for k in ['X PPLG A','X PPLG B','X ANIMASI A','X ANIMASI B','X DKV A','X DKV B','X DKV C','X MEKATRONIKA A','X MEKATRONIKA B','X MEKATRONIKA C','X MEKATRONIKA D','X MESIN A','X MESIN B','X KIMIA A','X KIMIA B','X KIMIA C'] %}
+                            <option value="{{ k }}" {% if s.kelas == k %}selected{% endif %}>{{ k }}</option>
+                            {% endfor %}
+                        </optgroup>
+                        <optgroup label="Kelas XI">
+                            {% for k in ['XI PPLG A','XI PPLG B','XI ANIMASI A','XI ANIMASI B','XI DKV A','XI DKV B','XI DKV C','XI MEKATRONIKA A','XI MEKATRONIKA B','XI MEKATRONIKA C','XI MEKATRONIKA D','XI MESIN A','XI MESIN B','XI KIMIA A','XI KIMIA B','XI KIMIA C'] %}
+                            <option value="{{ k }}" {% if s.kelas == k %}selected{% endif %}>{{ k }}</option>
+                            {% endfor %}
+                        </optgroup>
+                        <optgroup label="Kelas XII">
+                            {% for k in ['XII PPLG A','XII PPLG B','XII ANIMASI A','XII ANIMASI B','XII DKV A','XII DKV B','XII DKV C','XII MEKATRONIKA A','XII MEKATRONIKA B','XII MEKATRONIKA C','XII MEKATRONIKA D','XII MESIN A','XII MESIN B','XII KIMIA A','XII KIMIA B','XII KIMIA C'] %}
+                            <option value="{{ k }}" {% if s.kelas == k %}selected{% endif %}>{{ k }}</option>
+                            {% endfor %}
+                        </optgroup>
+                    </select>
+                </div>
+
+                <!-- TOMBOL AKSI -->
+                <div class="flex flex-col gap-3 pt-6">
+                    <button type="submit" class="w-full py-5 bg-blue-600 hover:bg-blue-700 rounded-2xl shadow-xl shadow-blue-100 transition-all group">
+                        <span class="btn-teks">Konfirmasi Perubahan</span>
+                    </button>
+                    
+                    <a href="/admin/data_siswa" class="w-full py-5 bg-slate-50 hover:bg-slate-100 rounded-2xl text-center text-slate-400 font-black text-[10px] uppercase tracking-[0.2em] transition-all">
+                        Kembali ke Master Directory
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <p class="text-center mt-8 text-slate-400 text-[10px] font-bold uppercase tracking-widest">Skala Cima © 2026 Admin Management</p>
+    </div>
+    </main>
+
+</body>
+</html>
